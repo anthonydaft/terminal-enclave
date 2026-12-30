@@ -14,9 +14,9 @@
   TRANSCRIPCIÓN - CANAL OMEGA - 03:14 H
   --------------------------------------------------------------------
   OPERADOR:   Silo Omega, identifíquese.
-  VOZ:        Aquí el SARGENTO DENNIS. Olvide la tarjeta otra vez.
-  OPERADOR:   Sargento, use el teclado. ¿Recuerda la clave?
-  VOZ:        Del uno al nueve, en orden. Como la de mi maleta.
+  VOZ:        Habla JOHN HENRY EDEN, su presidente. Abra el silo.
+  OPERADOR:   Señor presidente, use el teclado. ¿Recuerda la clave?
+  VOZ:        Del uno al nueve, en orden. Como América: sencilla.
   OPERADOR:   Señor... esta línea no está cifrada.
   VOZ:        ...
   [ FIN DE LA TRANSMISIÓN ]

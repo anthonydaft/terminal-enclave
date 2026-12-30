@@ -2,7 +2,7 @@
 // Es parte del juego: la clave está en el código y no protege nada real.
 // Pista para el visitante: aparece en archivos/frecuencias_radio.txt
 
-const USUARIO = 'SARGENTO DENNIS';
+const USUARIO = 'JOHN HENRY EDEN';
 const CLAVE = '123456789';
 
 const campoUsuario = document.getElementById('inputUsuario');
@@ -12,14 +12,15 @@ let intentos = 0;
 document.getElementById('formularioLogin').addEventListener('submit', async (evento) => {
     evento.preventDefault();
 
-    const usuario = campoUsuario.value.trim().toUpperCase();
+    // Se acepta con el cargo delante y con espacios de más
+    const usuario = campoUsuario.value.trim().toUpperCase().replace(/\s+/g, ' ').replace(/^PRESIDENTE /, '');
 
     if (usuario === USUARIO && campoClave.value === CLAVE) {
         Sonido.fijar();
         sessionStorage.setItem('sesion_iniciada', 'true');
         await abrirVentana({
             titulo: 'ACCESO CONCEDIDO',
-            lineas: ['IDENTIDAD CONFIRMADA: SARGENTO DENNIS', 'SINCRONIZANDO CON EL SILO OMEGA...'],
+            lineas: ['IDENTIDAD CONFIRMADA: PRESIDENTE JOHN HENRY EDEN', 'SINCRONIZANDO CON EL SILO OMEGA...'],
             progreso: true,
             botones: [{ texto: 'ENTRAR AL SILO', valor: 'entrar', principal: true }]
         });
