@@ -1,4 +1,5 @@
 // Monitores de la página principal: cuatro escenas dibujadas por código
+// (necesita rendimiento.js)
 
 const ROJO_CAMARA = '247, 31, 31';
 const CUADROS_POR_SEGUNDO = 14;     // pocos, como una cámara de seguridad vieja
@@ -11,6 +12,12 @@ const LINEAS_REGISTRO = [
 ];
 
 const APARICION = localStorage.getItem('sector7_visto') ? 5 : 9.6;   // tras visitar el Sector 7 se deja ver más
+
+const LADO_NIEVE = 60;
+const nieve = { lienzo: document.createElement('canvas') };
+nieve.lienzo.width = nieve.lienzo.height = LADO_NIEVE;
+nieve.ctx = nieve.lienzo.getContext('2d', { willReadFrequently: true });
+nieve.pixeles = nieve.ctx.createImageData(LADO_NIEVE, LADO_NIEVE);
 
 const escenas = {
     // Pasillo del búnker en perspectiva, con una lámpara que falla
@@ -40,13 +47,15 @@ const escenas = {
     },
 
     registros(c, w, h, t) {
-        const alto = Math.max(13, h / 15);
+        const alto = Math.max(11, h / 15);
+        const inicio = 34;          // deja libre el rótulo de la cámara
         const primera = Math.floor(t * 1.4);
-        c.font = `${Math.min(alto * 0.72, w / 18)}px Courier New`;
-        for (let i = 0; i < Math.floor(h / alto) - 1; i++) {
+        // La línea más larga (30 letras) cabe siempre a lo ancho
+        c.font = `${Math.min(alto * 0.72, (w - 20) / (30 * 0.6))}px Courier New`;
+        for (let i = 0; i < Math.floor((h - inicio) / alto); i++) {
             const linea = LINEAS_REGISTRO[(primera + i) % LINEAS_REGISTRO.length];
             c.fillStyle = linea.includes('7') || linea.includes('SIN') ? '#ffffff' : `rgba(${ROJO_CAMARA}, 0.85)`;
-            c.fillText(`> ${linea}`, 10, alto * (i + 1.3));
+            c.fillText(`> ${linea}`, 10, inicio + alto * (i + 0.7));
         }
     },
 
@@ -85,13 +94,16 @@ const escenas = {
 
     // Cámara averiada: estática y, a ratos, una silueta
     estatica(c, w, h, t) {
-        const lado = Math.max(3, w / 60);
-        for (let y = 0; y < h; y += lado) {
-            for (let x = 0; x < w; x += lado) {
-                c.fillStyle = `rgba(${ROJO_CAMARA}, ${Math.random() * 0.42})`;
-                c.fillRect(x, y, lado, lado);
-            }
+        // La estática se calcula en un lienzo diminuto y se amplía
+        const { data } = nieve.pixeles;
+        for (let i = 0; i < data.length; i += 4) {
+            data[i] = 247;
+            data[i + 1] = data[i + 2] = 31;
+            data[i + 3] = Math.random() * 107;
         }
+        nieve.ctx.putImageData(nieve.pixeles, 0, 0);
+        c.imageSmoothingEnabled = false;
+        c.drawImage(nieve.lienzo, 0, 0, w, h);
         if (t % 11 > APARICION) {
             c.fillStyle = 'rgba(0, 0, 0, 0.8)';
             c.beginPath(); c.arc(w / 2, h * 0.42, w * 0.09, 0, Math.PI * 2); c.fill();
@@ -107,17 +119,17 @@ const escenas = {
 document.querySelectorAll('[data-escena]').forEach((pantalla) => {
     const c = pantalla.getContext('2d');
     const escena = escenas[pantalla.dataset.escena];
-    let ultimo = 0;
 
-    function animar(ahora) {
-        requestAnimationFrame(animar);
-        if (ahora - ultimo < 1000 / CUADROS_POR_SEGUNDO) return;
-        ultimo = ahora;
-
-        // Cambiar el tamaño del lienzo también lo limpia
+    function ajustar() {
         pantalla.width = pantalla.offsetWidth;
         pantalla.height = pantalla.offsetHeight;
-        escena(c, pantalla.width, pantalla.height, ahora / 1000);
     }
-    requestAnimationFrame(animar);
+
+    alRedimensionar(pantalla, ajustar);
+    ajustar();
+    animarVisible(pantalla, (ahora) => {
+        c.clearRect(0, 0, pantalla.width, pantalla.height);
+        c.textAlign = 'left';
+        escena(c, pantalla.width, pantalla.height, ahora / 1000);
+    }, CUADROS_POR_SEGUNDO);
 });

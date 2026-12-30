@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050805">
     <title>LOGIN - ENCLAVE TERMINAL</title>
     <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/ventana.css">
+    <link rel="stylesheet" href="css/movil.css">
     
     <script src="script/acceso.js" data-pagina="login"></script>
 </head>
@@ -39,12 +41,12 @@
         <form id="formularioLogin">
             <div class="username">
                 <label for="inputUsuario">Nombre de Usuario</label>
-                <input type="text" id="inputUsuario" required placeholder="INGRESAR IDENTIFICADOR">
+                <input type="text" id="inputUsuario" autocapitalize="characters" autocomplete="off" spellcheck="false" required placeholder="INGRESAR IDENTIFICADOR">
             </div>
 
             <div class="contra">
                 <label for="inputContra">Contraseña</label>
-                <input type="password" id="inputContra" required placeholder="••••••••">
+                <input type="password" id="inputContra" autocomplete="off" required placeholder="••••••••">
             </div>
             
             <button class="recordar" type="button">¿Olvidó su contraseña?</button>

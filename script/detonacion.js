@@ -2,17 +2,19 @@
 //
 // El hongo está hecho de cientos de bocanadas de humo. Las del sombrero giran
 // alrededor de un anillo (como un anillo de humo real); las del tallo suben.
-// Necesita humo.js y sonido.js.
+// Necesita rendimiento.js, humo.js y sonido.js.
 
 const lienzo = document.getElementById('explosion');
 const ctx = lienzo.getContext('2d');
 
-// El humo se pinta en un lienzo aparte y más pequeño: como es difuso no se nota,
-// y la animación va mucho más fluida
-const lienzoHumo = document.createElement('canvas');
-const humo = lienzoHumo.getContext('2d');
-const ESCALA_HUMO = 0.6;
+// El humo se pinta aparte y más pequeño que la pantalla: como es difuso no se nota
+const pintor = new PintorDeHumo(1300);
 const MARGEN = 40;              // lo que puede desplazarse la imagen al temblar
+
+// Según el nivel de rendimiento: tamaño del lienzo de humo y parte de las bocanadas
+const ESCALA_HUMO = pintor.rapido ? [0.8, 0.6, 0.4] : [0.6, 0.45, 0.3];
+const DETALLE = [1, 0.8, 0.5];
+const SEGUNDOS_CALMA = 25;      // después la nube casi no cambia: bastan 30 cuadros por segundo
 
 const MOVIL = window.matchMedia('(max-width: 700px)').matches;
 const SIN_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,7 +36,8 @@ const MOMENTO_CHOQUE = 2.4;     // segundos hasta que la onda llega al observado
 let ancho, alto, suelo, unidad, centro;
 let bocanadas, edificios, montanas, ceniza;
 let inicio = 0;
-let detalle = 1;                // parte de las bocanadas que se dibuja; baja si el equipo va lento
+let escalaHumo = 1;
+let cuadro = 0;
 
 
 // Escenario
@@ -43,7 +46,7 @@ let detalle = 1;                // parte de las bocanadas que se dibuja; baja si
 function crearBocanadas() {
     const crear = (tipo, cantidad, datos) =>
         Array.from({ length: Math.round(cantidad * CANTIDAD) }, () => ({
-            tipo, variante: Math.floor(azar(0, 3)), giro: azar(0, Math.PI * 2), vueltas: azar(-0.12, 0.12),
+            tipo, sorteo: Math.random(), variante: Math.floor(azar(0, 3)), giro: azar(0, Math.PI * 2), vueltas: azar(-0.12, 0.12),
             vuelta: azar(0, Math.PI * 2), tamano: azar(0.75, 1.3), desorden: azar(-1, 1), ...datos()
         }));
 
@@ -83,14 +86,14 @@ function crearEscenario() {
 }
 
 function ajustarTamano() {
-    const escala = Math.min(window.devicePixelRatio || 1, 1.5);
+    const escala = Rendimiento.escala(1.5);
     ancho = window.innerWidth;
     alto = window.innerHeight;
     lienzo.width = ancho * escala;
     lienzo.height = alto * escala;
     ctx.setTransform(escala, 0, 0, escala, 0, 0);
-    lienzoHumo.width = (ancho + MARGEN * 2) * ESCALA_HUMO;
-    lienzoHumo.height = (alto + MARGEN * 2) * ESCALA_HUMO;
+    escalaHumo = ESCALA_HUMO[Rendimiento.nivel()];
+    pintor.ajustar((ancho + MARGEN * 2) * escalaHumo, (alto + MARGEN * 2) * escalaHumo);
     suelo = alto * (alto > ancho ? 0.7 : 0.86);     // en vertical deja sitio al panel
     centro = ancho / 2;
     // La nube ocupa casi toda la pantalla sin salirse por los lados
@@ -147,30 +150,42 @@ function colocar(b, t, nube) {
         radio = unidad * 0.062 * b.tamano * suavizar(t - 0.9, 1.6);
         calor = nube.calor * 0.55 * (1 - b.hondura * 0.7);
     }
-    return { b, x: centro + x, y: suelo - y, radio, calor, fondo };
+    // Se guarda en la propia bocanada para no crear objetos nuevos en cada cuadro
+    b.x = centro + x;
+    b.y = suelo - y;
+    b.radio = radio;
+    b.calor = calor;
+    b.fondo = fondo;
 }
 
 
 // Dibujo
 // ---------------------------------------------------------------------------
 
+const HALO = crearResplandor([
+    [0, 'rgba(255, 130, 50, 1)'], [0.45, 'rgba(200, 40, 16, 0.515)'], [1, 'rgba(120, 10, 5, 0)']
+]);
+const FUEGO = crearResplandor([
+    [0, 'rgba(255, 235, 200, 1)'], [0.35, 'rgba(255, 140, 50, 0.75)'], [1, 'rgba(200, 30, 10, 0)']
+]);
+
 function dibujarCielo(t, nube) {
     const luz = Math.exp(-t / 3.2);
-    const cielo = ctx.createLinearGradient(0, 0, 0, suelo);
-    cielo.addColorStop(0, `rgb(${22 + 108 * luz}, ${4 + 32 * luz}, ${5 + 10 * luz})`);
-    cielo.addColorStop(1, `rgb(${118 + 137 * luz}, ${26 + 106 * luz}, ${12 + 42 * luz})`);
-    ctx.fillStyle = cielo;
-    ctx.fillRect(-40, -40, ancho + 80, alto + 80);
 
-    // Resplandor alrededor del fuego
-    const y = suelo - nube.altura * 0.8;
-    const alcance = unidad * (1.1 + 0.5 * luz);
-    const halo = ctx.createRadialGradient(centro, y, 0, centro, y, alcance);
-    halo.addColorStop(0, `rgba(255, 130, 50, ${0.25 + 0.65 * nube.calor})`);
-    halo.addColorStop(0.45, `rgba(200, 40, 16, ${0.12 + 0.35 * nube.calor})`);
-    halo.addColorStop(1, 'rgba(120, 10, 5, 0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(-40, -40, ancho + 80, alto + 80);
+    pintarCielo(ctx, -MARGEN, -MARGEN, ancho + MARGEN * 2, alto + MARGEN * 2, (c) => {
+        const cielo = c.createLinearGradient(0, 0, 0, suelo);
+        cielo.addColorStop(0, `rgb(${22 + 108 * luz}, ${4 + 32 * luz}, ${5 + 10 * luz})`);
+        cielo.addColorStop(1, `rgb(${118 + 137 * luz}, ${26 + 106 * luz}, ${12 + 42 * luz})`);
+        c.fillStyle = cielo;
+        c.fillRect(-MARGEN, -MARGEN, ancho + MARGEN * 2, alto + MARGEN * 2);
+
+        // Resplandor alrededor del fuego
+        const y = suelo - nube.altura * 0.8;
+        const alcance = unidad * (1.1 + 0.5 * luz);
+        c.globalAlpha = 0.25 + 0.65 * nube.calor;
+        c.drawImage(HALO, centro - alcance, y - alcance, alcance * 2, alcance * 2);
+        c.globalAlpha = 1;
+    });
 }
 
 function dibujarMontanas(capa, color) {
@@ -219,28 +234,30 @@ function dibujarCondensacion(t, nube) {
     });
 }
 
-function dibujarNube(t, nube) {
-    const visibles = bocanadas
-        .filter((_, i) => (i * 0.618) % 1 < detalle)
-        .map((b) => colocar(b, t, nube))
-        .sort((a, b) => a.fondo - b.fondo);
+function pintarHumo(t, nube) {
+    const detalle = DETALLE[Rendimiento.nivel()];
+    bocanadas.forEach((b) => colocar(b, t, nube));
+    // De atrás hacia delante. El orden cambia muy despacio: no hace falta revisarlo siempre
+    if (cuadro % 12 === 0) bocanadas.sort((a, b) => a.fondo - b.fondo);
 
-    humo.resetTransform();
-    humo.clearRect(0, 0, lienzoHumo.width, lienzoHumo.height);
-    humo.globalAlpha = 0.92;
-
-    visibles.forEach(({ b, x, y, radio, calor, fondo }) => {
-        if (radio < 1) return;
+    pintor.empezar();
+    bocanadas.forEach((b) => {
+        if (b.radio < 1 || b.sorteo > detalle) return;
         // Las de atrás quedan un poco más oscuras: da sensación de volumen
-        const tono = Math.round(limitar(calor + fondo * 0.08 + 0.12) * (TONOS - 1));
+        const tono = limitar(b.calor + b.fondo * 0.08 + 0.12) * (TONOS - 1);
         const giro = Math.sin(b.giro) * 0.5 + b.vueltas * t * 0.4;
-        const coseno = Math.cos(giro) * ESCALA_HUMO;
-        const seno = Math.sin(giro) * ESCALA_HUMO;
-        humo.setTransform(coseno, seno, -seno, coseno, (x + MARGEN) * ESCALA_HUMO, (y + MARGEN) * ESCALA_HUMO);
-        humo.drawImage(IMAGENES[tono][b.variante], -radio * 1.45, -radio * 1.45, radio * 2.9, radio * 2.9);
+        pintor.agregar(
+            (b.x + MARGEN) * escalaHumo, (b.y + MARGEN) * escalaHumo, b.radio * 1.45 * escalaHumo,
+            giro, tono, b.variante, 0.92
+        );
     });
+    pintor.terminar();
+}
 
-    ctx.drawImage(lienzoHumo, -MARGEN, -MARGEN, ancho + MARGEN * 2, alto + MARGEN * 2);
+function dibujarNube(t, nube) {
+    // En equipos lentos el humo se renueva un cuadro sí y otro no
+    if (Rendimiento.nivel() < 2 || cuadro % 2 === 0) pintarHumo(t, nube);
+    ctx.drawImage(pintor.lienzo, -MARGEN, -MARGEN, ancho + MARGEN * 2, alto + MARGEN * 2);
 }
 
 function dibujarBrilloInterior(t, nube) {
@@ -249,13 +266,9 @@ function dibujarBrilloInterior(t, nube) {
     // Bola de fuego
     const y = suelo - nube.altura;
     const radio = unidad * (0.12 + 0.3 * suavizar(t, 1.4));
-    const fuego = ctx.createRadialGradient(centro, y, 0, centro, y, radio);
-    const fuerza = Math.exp(-t / 2.6);
-    fuego.addColorStop(0, `rgba(255, 235, 200, ${fuerza})`);
-    fuego.addColorStop(0.35, `rgba(255, 140, 50, ${0.75 * fuerza})`);
-    fuego.addColorStop(1, 'rgba(200, 30, 10, 0)');
-    ctx.fillStyle = fuego;
-    ctx.beginPath(); ctx.arc(centro, y, radio, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = Math.exp(-t / 2.6);
+    ctx.drawImage(FUEGO, centro - radio, y - radio, radio * 2, radio * 2);
+    ctx.globalAlpha = 1;
 
     // Relámpagos dentro del humo
     if (t > 4 && Math.sin(t * 2.3) + Math.sin(t * 5.1) > 1.55) {
@@ -366,29 +379,24 @@ function reproducir() {
 }
 
 let choqueSonado = false;
-let cuadros = 0;
-let desde = 0;
-
-// Cada 30 cuadros revisa la velocidad y, si hace falta, dibuja menos humo
-function cuidarFluidez(ahora) {
-    if (++cuadros < 30) return;
-    const milisegundosPorCuadro = (ahora - desde) / cuadros;
-    if (desde && milisegundosPorCuadro > 24 && !document.hidden) detalle = Math.max(0.45, detalle - 0.12);
-    cuadros = 0;
-    desde = ahora;
-}
+let ultimoCuadro = 0;
 
 function animar(ahora) {
+    if (!SIN_MOVIMIENTO) requestAnimationFrame(animar);
+    Rendimiento.medir(ahora);
+
     const t = SIN_MOVIMIENTO ? 14 : Math.max(0, (ahora - inicio) / 1000);
+    const calma = Rendimiento.nivel() === 2 || t > SEGUNDOS_CALMA;
+    if (calma && !SIN_MOVIMIENTO && ahora - ultimoCuadro < 1000 / 30 - 4) return;
+    ultimoCuadro = ahora;
 
     if (t > MOMENTO_CHOQUE && !choqueSonado) {
         choqueSonado = true;
         Sonido.explosion();     // el sonido llega después que la luz
     }
-    cuidarFluidez(ahora);
     dibujarCuadro(t);
     actualizarTextos(t);
-    if (!SIN_MOVIMIENTO) requestAnimationFrame(animar);
+    cuadro++;
 }
 
 texto('btnRepetir').addEventListener('click', () => {
@@ -400,6 +408,7 @@ window.addEventListener('resize', () => {
     ajustarTamano();
     if (SIN_MOVIMIENTO) animar(performance.now());
 });
+Rendimiento.alCambiar(ajustarTamano);
 
 ajustarTamano();
 reproducir();

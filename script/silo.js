@@ -1,6 +1,6 @@
 // Silo Omega: mapa mundial táctico y simulación de lanzamiento.
 // Necesita mapa.js (costas y fronteras), sonido.js, ventana.js, humo.js,
-// despegue.js y mundo.js.
+// despegue.js, mundo.js y rendimiento.js.
 
 const ROJO = '247, 31, 31';
 const SILO = { lon: -123.5, lat: 36.5 };      // plataforma Poseidón, frente a California
@@ -26,6 +26,7 @@ const SECTORES = [
 const mapa = document.getElementById('canvasMapa');
 const ctx = mapa.getContext('2d');
 const contenedor = document.querySelector('.contenedor-tactico');
+const desplazamiento = document.querySelector('.desplazamiento-mapa');
 const cuentaAtras = document.getElementById('cuentaAtras');
 const btnLanzar = document.getElementById('btnLanzar');
 const defcon = document.querySelectorAll('.defcon span');
@@ -43,6 +44,7 @@ let objetivo = null;    // punto elegido { lon, lat, momento }
 let fase = 'apuntar';   // apuntar | cuenta | vuelo | impacto
 let misiles = [];
 let impactos = [];
+let posicionMapa = 0;   // desplazamiento horizontal del mapa en celulares
 
 
 // Proyección de Miller: convierte grados en píxeles y al revés
@@ -194,7 +196,7 @@ function dibujarCicatriz(f, { lon, lat, potencia }) {
 }
 
 function ajustarTamano() {
-    const escala = Math.min(window.devicePixelRatio || 1, 2);
+    const escala = Rendimiento.escala(1.5, 0.85);
     ancho = mapa.offsetWidth;
     alto = mapa.offsetHeight;
     mapa.width = ancho * escala;
@@ -336,6 +338,15 @@ function dibujarObjetivo(ahora) {
     ctx.textAlign = 'left';
 }
 
+// En celulares el mapa no cabe entero: se desplaza solo para seguir al misil
+function seguirEnElMapa(x) {
+    const sobrante = desplazamiento.scrollWidth - desplazamiento.clientWidth;
+    if (sobrante <= 0) return;
+    const meta = Math.min(sobrante, Math.max(0, x - desplazamiento.clientWidth / 2));
+    posicionMapa += (meta - posicionMapa) * 0.09;
+    desplazamiento.scrollLeft = posicionMapa;
+}
+
 function dibujarMisil(misil, ahora) {
     const avance = Math.min(1, (ahora - misil.inicio) / misil.duracion);
     if (avance <= 0) return;
@@ -345,6 +356,7 @@ function dibujarMisil(misil, ahora) {
 
     const punto = puntoEnRuta(misil.desde, misil.hasta, avance);
     const { x, y } = aPixel(punto.lon, punto.lat);
+    if (misil.guia) seguirEnElMapa(x);
     const brillo = ctx.createRadialGradient(x, y, 0, x, y, 18);
     brillo.addColorStop(0, '#ffffff');
     brillo.addColorStop(0.3, 'rgba(255, 170, 90, 0.9)');
@@ -382,7 +394,19 @@ function dibujarImpacto(impacto, ahora) {
     }
 }
 
+const escenaDespegue = document.getElementById('escenaDespegue');
+let mapaVisible = true;
+let ultimoCuadro = 0;
+new IntersectionObserver(([entrada]) => { mapaVisible = entrada.isIntersecting; }).observe(mapa);
+
 function dibujar(ahora) {
+    requestAnimationFrame(dibujar);
+    if (!escenaDespegue.hidden) return;                     // el despegue tapa el mapa
+    if (!mapaVisible && fase === 'apuntar') return;         // en pleno lanzamiento nunca se detiene
+    Rendimiento.medir(ahora);
+    if (Rendimiento.nivel() === 2 && ahora - ultimoCuadro < 1000 / 30 - 4) return;
+    ultimoCuadro = ahora;
+
     ctx.drawImage(fondo, 0, 0, ancho, alto);
     dibujarBarrido(ahora);
     impactos.forEach((impacto) => dibujarImpacto(impacto, ahora));
@@ -390,7 +414,6 @@ function dibujar(ahora) {
     if (objetivo) dibujarObjetivo(ahora);
     misiles.forEach((misil) => dibujarMisil(misil, ahora));
     if (mira && fase === 'apuntar') dibujarMira(mira);
-    requestAnimationFrame(dibujar);
 }
 
 
@@ -415,6 +438,7 @@ function sacudir(clase) {
 
 async function contarAtras() {
     fase = 'cuenta';
+    contenedor.scrollIntoView({ block: 'center', behavior: 'smooth' });
     contenedor.classList.add('en-alerta');
     cuentaAtras.hidden = false;
     for (let i = SEGUNDOS_CUENTA_ATRAS; i > 0; i--) {
@@ -427,6 +451,7 @@ async function contarAtras() {
 
 function lanzarMisil() {
     fase = 'vuelo';
+    posicionMapa = desplazamiento.scrollLeft;
     datos.estado.textContent = 'PROYECTIL EN RUTA. CONTRAMEDIDAS ENEMIGAS ANULADAS.';
     btnLanzar.textContent = 'EN VUELO...';
     Sonido.despegue();
@@ -437,7 +462,7 @@ function lanzarMisil() {
     const separacion = puntoEnRuta(SILO, objetivo, 0.8);
 
     misiles.push({
-        desde: SILO, hasta: separacion, inicio, duracion: duracion * 0.8,
+        guia: true, desde: SILO, hasta: separacion, inicio, duracion: duracion * 0.8,
         alLlegar: separarOjivas
     });
 }
@@ -451,11 +476,12 @@ function separarOjivas(ahora) {
         { lon: objetivo.lon + abertura, lat: Math.max(-55, objetivo.lat - abertura * 0.7) }
     ];
     const desde = misiles[0].hasta;
+    misiles[0].guia = false;
     Sonido.pitido();
 
     puntos.forEach((hasta, i) => {
         misiles.push({
-            desde, hasta, inicio: ahora, duracion: 1000 + i * 380,
+            guia: i === 0, desde, hasta, inicio: ahora, duracion: 1000 + i * 380,
             alLlegar: (momento) => impactar(hasta, momento, i)
         });
     });
@@ -602,11 +628,11 @@ btnReiniciar.addEventListener('click', async () => {
     ajustarTamano();
 });
 
-window.addEventListener('resize', ajustarTamano);
+Rendimiento.alCambiar(ajustarTamano);
+alRedimensionar(mapa, ajustarTamano);
 ajustarTamano();
 requestAnimationFrame(dibujar);
 mostrarRegistro();
 
 // En pantallas pequeñas el mapa empieza centrado en el Atlántico
-const desplazamiento = document.querySelector('.desplazamiento-mapa');
 desplazamiento.scrollLeft = (desplazamiento.scrollWidth - desplazamiento.clientWidth) * 0.35;

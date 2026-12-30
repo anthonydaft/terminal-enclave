@@ -1,5 +1,5 @@
 // Radares de la galería. Cada botón abre una ventana propia y cambia su radar
-// (necesita ventana.js y sonido.js).
+// (necesita ventana.js, sonido.js y rendimiento.js).
 
 const ROJO_RADAR = '247, 31, 31';
 const VUELTA = Math.PI * 2;
@@ -35,9 +35,11 @@ class Radar {
         this.velocidad = 0.9 + Math.random() * 0.5;     // radianes por segundo
         this.efecto = null;
         this.mensaje = '';
+        this.anterior = performance.now();
         this.ecos = Array.from({ length: 6 }, () => ({
             angulo: Math.random() * VUELTA, lejos: 0.2 + Math.random() * 0.7, deriva: (Math.random() - 0.5) * 0.05
         }));
+        this.ajustar();
     }
 
     aplicar(efecto, mensaje) {
@@ -47,38 +49,59 @@ class Radar {
         if (efecto === 'acelerar') this.velocidad = 4;
     }
 
-    dibujar(segundos, ahora) {
-        const { lienzo, ctx } = this;
-        const lado = lienzo.width = lienzo.height = lienzo.offsetWidth;
-        const centro = lado / 2;
+    // La rejilla y la estela no cambian: se pintan una vez y luego solo se copian
+    ajustar() {
+        const lado = this.lado = this.lienzo.width = this.lienzo.height = this.lienzo.offsetWidth;
+        const radio = lado * 0.45;
+        const capa = (pintar) => {
+            const lienzo = document.createElement('canvas');
+            lienzo.width = lienzo.height = lado;
+            const c = lienzo.getContext('2d');
+            c.translate(lado / 2, lado / 2);
+            pintar(c);
+            return lienzo;
+        };
+
+        this.rejilla = capa((c) => {
+            c.strokeStyle = `rgba(${ROJO_RADAR}, 0.22)`;
+            c.beginPath();
+            [1, 0.66, 0.33].forEach((parte) => {
+                c.moveTo(radio * parte, 0);
+                c.arc(0, 0, radio * parte, 0, VUELTA);
+            });
+            c.moveTo(-radio, 0); c.lineTo(radio, 0);
+            c.moveTo(0, -radio); c.lineTo(0, radio);
+            c.stroke();
+        });
+
+        this.estela = capa((c) => {
+            const fosforo = c.createConicGradient(0, 0, 0);
+            fosforo.addColorStop(0, `rgba(${ROJO_RADAR}, 0)`);
+            fosforo.addColorStop(0.72, `rgba(${ROJO_RADAR}, 0)`);
+            fosforo.addColorStop(1, `rgba(${ROJO_RADAR}, 0.55)`);
+            c.fillStyle = fosforo;
+            c.beginPath(); c.arc(0, 0, radio, 0, VUELTA); c.fill();
+            c.strokeStyle = '#f71f1f';
+            c.lineWidth = 2;
+            c.beginPath(); c.moveTo(0, 0); c.lineTo(radio, 0); c.stroke();
+        });
+    }
+
+    dibujar(ahora) {
+        const segundos = Math.min(0.1, Math.max(0, (ahora - this.anterior) / 1000));
+        this.anterior = ahora;
+        const { ctx, lado } = this;
         const radio = lado * 0.45;
         const nitidez = this.efecto === 'enfocar' ? 1.8 : 1;
 
         this.angulo = (this.angulo + this.velocidad * segundos) % VUELTA;
-        ctx.translate(centro, centro);
-
-        // Rejilla
-        ctx.strokeStyle = `rgba(${ROJO_RADAR}, ${0.22 * nitidez})`;
-        ctx.beginPath();
-        [1, 0.66, 0.33].forEach((parte) => {
-            ctx.moveTo(radio * parte, 0);
-            ctx.arc(0, 0, radio * parte, 0, VUELTA);
-        });
-        ctx.moveTo(-radio, 0); ctx.lineTo(radio, 0);
-        ctx.moveTo(0, -radio); ctx.lineTo(0, radio);
-        ctx.stroke();
-
-        // Barrido con estela de fósforo
-        const estela = ctx.createConicGradient(this.angulo, 0, 0);
-        estela.addColorStop(0, `rgba(${ROJO_RADAR}, 0)`);
-        estela.addColorStop(0.72, `rgba(${ROJO_RADAR}, 0)`);
-        estela.addColorStop(1, `rgba(${ROJO_RADAR}, 0.55)`);
-        ctx.fillStyle = estela;
-        ctx.beginPath(); ctx.arc(0, 0, radio, 0, VUELTA); ctx.fill();
-        ctx.strokeStyle = '#f71f1f';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(this.angulo) * radio, Math.sin(this.angulo) * radio); ctx.stroke();
+        ctx.setTransform(1, 0, 0, 1, lado / 2, lado / 2);
+        ctx.clearRect(-lado / 2, -lado / 2, lado, lado);
+        ctx.drawImage(this.rejilla, -lado / 2, -lado / 2);
+        if (nitidez > 1) ctx.drawImage(this.rejilla, -lado / 2, -lado / 2);     // rejilla más marcada
+        ctx.rotate(this.angulo);
+        ctx.drawImage(this.estela, -lado / 2, -lado / 2);
+        ctx.rotate(-this.angulo);
 
         // Ecos: brillan cuando pasa el barrido y se apagan poco a poco
         this.ecos.forEach((eco) => {
@@ -116,15 +139,8 @@ class Radar {
 }
 
 const radares = Array.from(document.querySelectorAll('.canvas-radar'), (lienzo) => new Radar(lienzo));
-let anterior = performance.now();
-
-function animarRadares(ahora) {
-    const segundos = Math.min(0.1, Math.max(0, (ahora - anterior) / 1000));
-    anterior = ahora;
-    radares.forEach((radar) => radar.dibujar(segundos, ahora));
-    requestAnimationFrame(animarRadares);
-}
-requestAnimationFrame(animarRadares);
+radares.forEach((radar) => animarVisible(radar.lienzo, (ahora) => radar.dibujar(ahora)));
+radares.forEach((radar) => alRedimensionar(radar.lienzo, () => radar.ajustar()));
 
 document.querySelectorAll('[data-orden]').forEach((boton, i) => {
     boton.addEventListener('click', async () => {

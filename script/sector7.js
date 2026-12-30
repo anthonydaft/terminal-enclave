@@ -1,10 +1,9 @@
 // Sector 7: un pasillo a oscuras con una linterna que sigue al cursor.
 // Los que esperan solo muestran los ojos cuando NO se les ilumina.
+// Necesita sonido.js y rendimiento.js.
 
 const lienzo = document.getElementById('pasillo');
 const ctx = lienzo.getContext('2d');
-const sombra = document.createElement('canvas');        // capa de oscuridad con el hueco de la linterna
-const ctxSombra = sombra.getContext('2d');
 const bitacora = document.getElementById('bitacora');
 const btnAvanzar = document.getElementById('btnAvanzar');
 const MOVIMIENTO_REDUCIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,6 +23,7 @@ const ETAPAS = [
 ];
 
 let ancho, alto, etapa = 0;
+let rostro = null;
 let figuras = [];
 let recorrido = 0;              // cuánto se ha avanzado por el pasillo
 let meta = 0;
@@ -33,8 +33,13 @@ let final = null;               // momento en que se apaga la linterna para siem
 const luz = { x: 0, y: 0, metaX: 0, metaY: 0 };
 
 function ajustarTamano() {
-    ancho = lienzo.width = sombra.width = window.innerWidth;
-    alto = lienzo.height = sombra.height = window.innerHeight;
+    const escala = Rendimiento.escala(1);
+    ancho = window.innerWidth;
+    alto = window.innerHeight;
+    lienzo.width = ancho * escala;
+    lienzo.height = alto * escala;
+    ctx.setTransform(escala, 0, 0, escala, 0, 0);
+    pintarLinterna();
 }
 
 // Tamaño aparente a una distancia z
@@ -121,25 +126,48 @@ function dibujarFigura(figura, ahora) {
     ctx.globalAlpha = 1;
 }
 
-function dibujarOscuridad(ahora) {
-    const parpadeo = MOVIMIENTO_REDUCIDO ? 1 : 0.95 + 0.05 * Math.sin(ahora / 90) * Math.sin(ahora / 370);
-    const radio = Math.max(150, Math.min(ancho, alto) * 0.34) * parpadeo;
+// Oscuridad con el hueco de la linterna, pintada una sola vez. En equipos lentos es negra
+// del todo, porque fuera de la luz no se dibuja nada
+const opacidadOscuridad = () => (Rendimiento.nivel() === 2 ? 1 : 0.975);
+const linterna = document.createElement('canvas');
 
-    ctxSombra.globalCompositeOperation = 'source-over';
-    ctxSombra.clearRect(0, 0, ancho, alto);
-    ctxSombra.fillStyle = 'rgba(0, 0, 0, 0.975)';
-    ctxSombra.fillRect(0, 0, ancho, alto);
-    if (final === null) {
-        ctxSombra.globalCompositeOperation = 'destination-out';
-        const hueco = ctxSombra.createRadialGradient(luz.x, luz.y, 0, luz.x, luz.y, radio);
-        hueco.addColorStop(0, 'rgba(0, 0, 0, 1)');
-        hueco.addColorStop(0.55, 'rgba(0, 0, 0, 0.8)');
-        hueco.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctxSombra.fillStyle = hueco;
-        ctxSombra.fillRect(0, 0, ancho, alto);
+function pintarLinterna() {
+    linterna.width = linterna.height = 256;
+    const c = linterna.getContext('2d');
+    c.fillStyle = `rgba(0, 0, 0, ${opacidadOscuridad()})`;
+    c.fillRect(0, 0, 256, 256);
+    c.globalCompositeOperation = 'destination-out';
+    const hueco = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+    hueco.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    hueco.addColorStop(0.55, 'rgba(0, 0, 0, 0.8)');
+    hueco.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = hueco;
+    c.fillRect(0, 0, 256, 256);
+}
+
+function radioLinterna(ahora) {
+    const parpadeo = MOVIMIENTO_REDUCIDO ? 1 : 0.95 + 0.05 * Math.sin(ahora / 90) * Math.sin(ahora / 370);
+    return Math.max(150, Math.min(ancho, alto) * 0.34) * parpadeo;
+}
+
+// El cuadrado que ilumina la linterna, en píxeles enteros para que no se vean uniones
+function zonaIluminada(radio) {
+    const lado = Math.round(radio) * 2;
+    return { x: Math.round(luz.x) - lado / 2, y: Math.round(luz.y) - lado / 2, lado };
+}
+
+function dibujarOscuridad(radio) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${opacidadOscuridad()})`;
+    if (final !== null) {
+        ctx.fillRect(0, 0, ancho, alto);
+        return;
     }
-    ctx.drawImage(sombra, 0, 0);
-    return radio;
+    const { x, y, lado } = zonaIluminada(radio);
+    ctx.fillRect(0, 0, ancho, y);
+    ctx.fillRect(0, y + lado, ancho, alto - y - lado);
+    ctx.fillRect(0, y, x, lado);
+    ctx.fillRect(x + lado, y, ancho - x - lado, lado);
+    ctx.drawImage(linterna, x, y, lado, lado);
 }
 
 function dibujarOjos(figura, radio, ahora) {
@@ -201,13 +229,11 @@ function crearRostro() {
     return imagen;
 }
 
-const ROSTRO = crearRostro();
-
 function dibujarRostro(t) {
     if (t < 1.7 || t > 3.2) return;
     const avance = MOVIMIENTO_REDUCIDO ? 1 : Math.min(1, (t - 1.7) / 0.35);
     const altura = alto * (0.3 + 0.95 * avance ** 3);
-    const anchura = altura * ROSTRO.width / ROSTRO.height;
+    const anchura = altura * rostro.width / rostro.height;
     const franjas = 26;
 
     ctx.save();
@@ -216,7 +242,7 @@ function dibujarRostro(t) {
     for (let i = 0; i < franjas; i++) {
         const corte = !MOVIMIENTO_REDUCIDO && Math.random() < 0.14 ? (Math.random() - 0.5) * anchura * 0.16 : 0;
         ctx.drawImage(
-            ROSTRO, 0, (ROSTRO.height / franjas) * i, ROSTRO.width, ROSTRO.height / franjas,
+            rostro, 0, (rostro.height / franjas) * i, rostro.width, rostro.height / franjas,
             ancho / 2 - anchura / 2 + corte, alto * 0.48 - altura / 2 + (altura / franjas) * i, anchura, altura / franjas + 1
         );
     }
@@ -244,24 +270,42 @@ function actualizar(ahora, segundos) {
 }
 
 function dibujar(ahora) {
+    requestAnimationFrame(dibujar);
+    Rendimiento.medir(ahora);
+    if (Rendimiento.nivel() === 2 && ahora - anterior < 1000 / 30 - 4) return;
+
     const segundos = Math.min(0.05, Math.max(0, (ahora - anterior) / 1000));
     anterior = ahora;
     actualizar(ahora, segundos);
 
-    dibujarPasillo();
-    [...figuras].sort((a, b) => b.z - a.z).forEach((figura) => dibujarFigura(figura, ahora));
-    const radio = dibujarOscuridad(ahora);
+    const radio = radioLinterna(ahora);
+    if (final === null) {
+        ctx.save();
+        if (Rendimiento.nivel() === 2) {
+            // En equipos lentos solo se pinta lo que alcanza la luz
+            const { x, y, lado } = zonaIluminada(radio);
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, ancho, alto);
+            ctx.beginPath();
+            ctx.rect(x, y, lado, lado);
+            ctx.clip();
+        }
+        dibujarPasillo();
+        figuras.forEach((figura) => dibujarFigura(figura, ahora));
+        ctx.restore();
+    }
+    dibujarOscuridad(radio);
     if (final === null) figuras.forEach((figura) => dibujarOjos(figura, radio, ahora));
     else dibujarRostro((ahora - final) / 1000);
 
-    requestAnimationFrame(dibujar);
 }
 
 function mostrarEtapa() {
     const { texto, boton, figuras: nuevas } = ETAPAS[etapa];
     bitacora.textContent = texto;
     btnAvanzar.textContent = boton ?? 'AVANZAR';
-    figuras = nuevas.map((figura) => ({ ...figura, presencia: 0 }));
+    figuras = nuevas.map((figura) => ({ ...figura, presencia: 0 })).sort((a, b) => b.z - a.z);
+    if (etapa === ETAPAS.length - 1) rostro ??= crearRostro();
 }
 
 function apagarTodo() {
@@ -294,11 +338,16 @@ btnAvanzar.addEventListener('click', () => {
     }
 });
 
-window.addEventListener('pointermove', (evento) => {
+function apuntarLinterna(evento) {
     luz.metaX = evento.clientX;
-    luz.metaY = evento.clientY;
-});
+    // Con el dedo, la luz va un poco más arriba para que la mano no la tape
+    luz.metaY = evento.clientY - (evento.pointerType === 'touch' ? 70 : 0);
+}
+
+lienzo.addEventListener('pointerdown', apuntarLinterna);
+window.addEventListener('pointermove', apuntarLinterna);
 window.addEventListener('resize', ajustarTamano);
+Rendimiento.alCambiar(ajustarTamano);
 
 ajustarTamano();
 luz.x = luz.metaX = ancho / 2;

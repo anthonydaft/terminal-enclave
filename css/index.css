@@ -119,11 +119,11 @@ nav a:hover {
 
 
 .hero-content h1 {
-    display: inline-block;
+    width: fit-content;
     padding: 6px 16px;
     background: rgba(5, 2, 2, 0.78);
     font-size: 2.2rem;
-    margin-bottom: 25px;
+    margin: 0 auto 25px;
     text-align: center;
     text-shadow: 0 0 6px #000000, 0 0 14px rgba(247, 31, 31, 0.9);
 }
@@ -352,48 +352,13 @@ footer {
     margin-bottom: 0;
 }
 
-@media (max-width: 480px) {
-    .galeria-tarjetas {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 700px) {
-    body {
-        padding: 10px;
-    }
-
-    header, nav, section, main, footer {
-        padding: 15px;
-    }
-
-    .logo {
-        font-size: 1.3rem;
-    }
-
-    nav {
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .hero-slider {
-        height: 340px;
-    }
-
-    .hero-bajo {
-        height: 170px;
-    }
-
-    .hero-content h1 {
-        font-size: 1.3rem;
-    }
-
-    .descripcion {
-        text-align: left;
-    }
-}
-
 /* La terminal se degrada según los lanzamientos (script/mundo.js) */
 [data-mundo="1"] body > :is(header, nav, main, section, footer) { filter: saturate(0.85); }
 [data-mundo="2"] body > :is(header, nav, main, section, footer) { filter: saturate(0.6) brightness(0.9); }
 [data-mundo="3"] body > :is(header, nav, main, section, footer) { filter: saturate(0.35) brightness(0.78); }
+
+/* En equipos lentos el filtro se cambia por un velo gris, mucho más barato */
+[data-rendimiento="2"][data-mundo] body > :is(header, nav, main, section, footer) { filter: none; }
+[data-rendimiento="2"][data-mundo="1"] body::before { background-color: rgba(30, 24, 24, 0.12); }
+[data-rendimiento="2"][data-mundo="2"] body::before { background-color: rgba(30, 24, 24, 0.3); }
+[data-rendimiento="2"][data-mundo="3"] body::before { background-color: rgba(30, 24, 24, 0.5); }

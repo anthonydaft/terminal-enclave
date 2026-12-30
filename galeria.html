@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050805">
     <title>RECONOCIMIENTO SATELITAL - ENCLAVE</title>
     <link rel="stylesheet" href="css/index.css">
     <link rel="stylesheet" href="css/ventana.css">
+    <link rel="stylesheet" href="css/movil.css">
 
     <script src="script/acceso.js" data-pagina="galeria"></script>
 </head>
@@ -19,10 +21,17 @@
 
     <!-- Barra de Navegación Dinámica -->
     <nav>
-        <a href="boot.html?destino=index">> INTERFAZ_PRINCIPAL</a>
-        <a href="boot.html?destino=login">> ACCESO_SILO</a>
-        <a href="boot.html?destino=articulos">> ARCHIVOS_CLASIFICADOS</a>
-        <a href="boot.html?destino=galeria">> RECONOCIMIENTO_SATELITAL</a>
+        <button class="menu-boton" type="button" aria-expanded="false" aria-controls="enlaces" aria-label="Abrir menú">
+            > RECONOCIMIENTO_SATELITAL
+            <span class="menu-icono"><i></i><i></i><i></i></span>
+        </button>
+        <div class="menu-enlaces" id="enlaces">
+            <a href="boot.html?destino=index">> INTERFAZ_PRINCIPAL</a>
+            <a href="boot.html?destino=login">> ACCESO_SILO</a>
+            <a href="boot.html?destino=articulos">> ARCHIVOS_CLASIFICADOS</a>
+            <a href="boot.html?destino=galeria" aria-current="page">> RECONOCIMIENTO_SATELITAL</a>
+            <button class="btn-sonido" type="button" data-sonido></button>
+        </div>
     </nav>
 
     <!-- Sección de Portada (Estilo Hero) -->
@@ -84,8 +93,10 @@
     </footer>
 
     <script src="script/sonido.js"></script>
+    <script src="script/menu.js"></script>
     <script src="script/mundo.js"></script>
     <script src="script/ventana.js"></script>
+    <script src="script/rendimiento.js"></script>
     <script src="script/galeria.js"></script>
     <script src="script/radio.js"></script>
 </body>

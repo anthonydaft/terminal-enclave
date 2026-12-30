@@ -71,3 +71,17 @@
         font-size: 14px;
     }
 }
+
+.con-dedo {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .con-teclado {
+        display: none;
+    }
+
+    .con-dedo {
+        display: inline;
+    }
+}

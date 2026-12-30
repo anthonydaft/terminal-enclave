@@ -1,0 +1,580 @@
+/* Adaptación a celulares y pantallas táctiles.
+   Se carga al final para ajustar los demás estilos. */
+
+/* Menú: en pantallas grandes solo se ven los enlaces
+   ========================================================================== */
+
+.menu-boton,
+.menu-enlaces .btn-sonido {
+    display: none;
+}
+
+.menu-enlaces {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 15px;
+}
+
+.menu-enlaces a[aria-current] {
+    color: #ffffff;
+}
+
+@media (max-width: 700px) {
+    /* Barra que se queda arriba al bajar por la página */
+    nav {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        padding: 0;
+        box-shadow: 0 6px 18px #000000;
+    }
+
+    .menu-boton {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        min-height: 50px;
+        padding: 0 16px;
+        border: 0;
+        background: none;
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .menu-icono {
+        display: grid;
+        gap: 6px;
+        width: 28px;
+    }
+
+    .menu-icono i {
+        height: 3px;
+        background: #f71f1f;
+        box-shadow: 0 0 6px rgba(247, 31, 31, 0.8);
+        transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .abierto .menu-icono i:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+    .abierto .menu-icono i:nth-child(2) { opacity: 0; }
+    .abierto .menu-icono i:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+    .menu-enlaces {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: -3px;
+        left: -3px;
+        max-height: calc(100vh - 60px);
+        max-height: calc(100svh - 60px);
+        border: 3px solid #f71f1f;
+        background: #0a0404;
+        box-shadow: 0 24px 50px 30px rgba(0, 0, 0, 0.85);
+        overflow: auto;
+    }
+
+    .abierto .menu-enlaces {
+        display: block;
+        animation: desplegar-menu 0.22s ease-out;
+    }
+
+    .menu-enlaces a {
+        display: flex;
+        align-items: center;
+        min-height: 56px;
+        padding: 0 16px;
+        border-bottom: 1px dashed rgba(247, 31, 31, 0.45);
+        font-size: 1rem;
+    }
+
+    .menu-enlaces a[aria-current],
+    .menu-enlaces a:active {
+        background: #f71f1f;
+        color: #050805;
+        text-shadow: none;
+    }
+
+    .menu-enlaces .btn-sonido {
+        display: block;
+        width: calc(100% - 32px);
+        margin: 14px 16px;
+    }
+}
+
+@keyframes desplegar-menu {
+    from {
+        clip-path: inset(0 0 100% 0);
+        filter: brightness(2.5);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+
+/* Táctil: zonas cómodas para el dedo y sin colores que se queden pegados
+   ========================================================================== */
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+    .btn-tarjeta,
+    .btn-ventana,
+    .btn-sonido {
+        min-height: 46px;
+    }
+
+    .ventana-cerrar {
+        min-width: 46px;
+        min-height: 40px;
+    }
+}
+
+@media (hover: none) {
+    .btn-tarjeta:hover:not(:active),
+    .btn-sonido:hover:not(:active),
+    .btn-ventana:not(.btn-ventana-principal):hover:not(:active) {
+        background: transparent;
+        color: #f71f1f;
+        box-shadow: none;
+    }
+}
+
+
+/* Páginas
+   ========================================================================== */
+
+@media (max-width: 700px) {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scroll-padding-top: 62px;
+    }
+
+    header, nav, section, main, footer {
+        margin-bottom: 10px;
+        padding: 15px;
+        border-width: 2px;
+    }
+
+    body {
+        padding: 10px;
+    }
+
+    header {
+        padding: 12px 10px;
+    }
+
+    .enclave-brand {
+        font-size: 0.68rem;
+        letter-spacing: 1px;
+    }
+
+    .logo {
+        font-size: 1.15rem;
+    }
+
+    nav {
+        padding: 0;
+    }
+
+    main {
+        padding: 16px 12px;
+    }
+
+    .contenido-inferior h2 {
+        font-size: 1.15rem;
+    }
+
+    .descripcion {
+        margin-bottom: 24px;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    /* Portada: título arriba y botón abajo, para dejar ver el globo */
+    .hero-slider {
+        height: min(64vh, 460px);
+        height: min(64svh, 460px);
+        padding: 14px 10px;
+    }
+
+    .hero-slider:not(.hero-bajo) .hero-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-bajo {
+        height: 130px;
+    }
+
+    .hero-content h1 {
+        margin: 0 auto 8px;
+        padding: 6px 10px;
+        font-size: 1.05rem;
+    }
+
+    .hero-content p {
+        font-size: 0.72rem !important;
+        letter-spacing: 1px !important;
+    }
+
+    .btn-principal {
+        width: 100%;
+        max-width: 340px;
+        min-height: 50px;
+        padding: 10px 14px;
+    }
+
+    .galeria-tarjetas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .tarjeta {
+        gap: 8px;
+        padding: 8px;
+    }
+
+    .btn-tarjeta {
+        font-size: 0.78rem;
+        overflow-wrap: anywhere;
+    }
+
+    .etiqueta-camara {
+        top: 8px;
+        left: 9px;
+        font-size: 0.65rem;
+    }
+
+    .documento {
+        gap: 7px;
+        padding: 12px;
+        font-size: 0.75rem;
+    }
+
+    .documento strong {
+        font-size: 0.9rem;
+    }
+
+    .sintonizador input {
+        flex: 1;
+        min-width: 120px;
+        min-height: 46px;
+    }
+
+    .sintonizador label {
+        width: 100%;
+    }
+
+    .sintonizador .btn-tarjeta {
+        flex: 1;
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.72rem;
+        line-height: 1.5;
+    }
+
+    footer .btn-sonido {
+        width: 100%;
+    }
+}
+
+@media (max-width: 330px) {
+    .galeria-tarjetas {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Ventanas emergentes
+   ========================================================================== */
+
+@media (max-width: 700px) {
+    .ventana {
+        width: calc(100vw - 20px);
+        max-width: none;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100svh - 24px);
+        border-width: 2px;
+    }
+
+    .ventana-cabecera {
+        padding: 6px 6px 6px 12px;
+    }
+
+    .ventana-titulo {
+        font-size: 0.88rem;
+        letter-spacing: 0;
+    }
+
+    .ventana-cuerpo {
+        padding: 16px 14px 4px;
+    }
+
+    .ventana-linea {
+        font-size: 0.9rem;
+    }
+
+    .ventana-botones {
+        padding: 10px 14px 14px;
+    }
+
+    .btn-ventana {
+        flex: 1 1 auto;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+    }
+
+    /* Los documentos ocupan toda la pantalla */
+    .ventana:has(.ventana-documento) {
+        width: 100vw;
+        height: 100vh;
+        height: 100svh;
+        max-height: none;
+        border: 0;
+    }
+
+    .ventana:has(.ventana-documento) .ventana-cuerpo {
+        flex: 1;
+    }
+
+    .ventana-documento {
+        padding: 10px 8px;
+        font-size: 0.68rem;
+    }
+}
+
+
+/* Silo
+   ========================================================================== */
+
+@media (max-width: 700px) {
+    .centro-de-mando {
+        padding: 12px 10px;
+    }
+
+    .centro-de-mando > h2 {
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+    }
+
+    .barra-tactica {
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-bottom: 8px;
+        font-size: 0.8rem;
+    }
+
+    .barra-tactica .btn-sonido {
+        display: none;      /* ya está en el menú */
+    }
+
+    .defcon {
+        flex: 1;
+    }
+
+    .defcon span {
+        flex: 1;
+        width: auto;
+    }
+
+    /* El mapa llena la altura y se recorre con el dedo */
+    #canvasMapa {
+        width: max(100%, 640px, 112vh);
+        width: max(100%, 640px, 112svh);
+        min-width: 0;
+    }
+
+    .desplazamiento-mapa {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    .aviso-mapa {
+        margin-top: 6px;
+        font-size: 0.68rem;
+    }
+
+    .panel-lanzamiento {
+        gap: 14px;
+        margin-top: 10px;
+        padding: 12px;
+    }
+
+    /* El botón va primero: queda a la vista junto al mapa */
+    #btnLanzar {
+        order: -1;
+        max-width: none;
+    }
+
+    .datos-objetivo {
+        gap: 5px 10px;
+        font-size: 0.8rem;
+    }
+
+    .potencia {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .potencia legend {
+        font-size: 0.85rem;
+    }
+
+    .potencia label {
+        display: grid;
+        place-items: center;
+        flex: 1;
+        min-height: 48px;
+        margin: 0;
+        padding: 6px 4px;
+        border: 1px solid #f71f1f;
+        font-size: 0.72rem;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .potencia input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .potencia label:has(:checked) {
+        background: #f71f1f;
+        color: #050805;
+    }
+
+    .potencia label:has(:focus-visible) {
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+    }
+
+    .registro-lanzamientos {
+        padding: 12px 10px;
+    }
+
+    .registro-lanzamientos h2 {
+        font-size: 1rem;
+    }
+
+    .registro-lanzamientos table {
+        font-size: 0.7rem;
+    }
+
+    .registro-lanzamientos th,
+    .registro-lanzamientos td {
+        padding: 8px 5px;
+        white-space: normal;
+    }
+
+    /* Las coordenadas no caben: se ven en el mapa */
+    .registro-lanzamientos :is(th, td):nth-child(5) {
+        display: none;
+    }
+
+    #btnReiniciar {
+        width: 100%;
+    }
+}
+
+
+/* Explosión en vertical: panel bajo, para que se vea todo el hongo
+   ========================================================================== */
+
+@media (max-width: 700px) {
+    .pie-detonacion {
+        gap: 8px;
+    }
+
+    .telemetria {
+        padding: 8px 12px;
+        font-size: 0.7rem;
+    }
+
+    .acciones-detonacion {
+        gap: 8px;
+    }
+
+    .acciones-detonacion .btn-principal {
+        width: auto;
+        max-width: none;
+        min-height: 46px;
+        padding: 8px 6px;
+        font-size: 0.75rem;
+    }
+}
+
+
+/* Sector 7
+   ========================================================================== */
+
+@media (max-width: 700px) {
+    .textos-sector7 {
+        padding: 12px;
+    }
+
+    .textos-sector7 [data-sonido] {
+        width: auto;
+        min-height: 40px;
+    }
+}
+
+
+/* Explosión con el celular acostado
+   ========================================================================== */
+
+@media (max-height: 480px) and (orientation: landscape) {
+    .capa-textos {
+        padding: 8px 12px;
+    }
+
+    .alerta-critica h1 {
+        font-size: 1rem;
+    }
+
+    .alerta-critica p {
+        margin-top: 2px;
+        font-size: 0.7rem;
+    }
+
+    .pie-detonacion {
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .telemetria {
+        width: auto;
+        padding: 6px 10px;
+        font-size: 0.62rem;
+    }
+
+    .acciones-detonacion {
+        justify-content: flex-end;
+        width: auto;
+        gap: 6px;
+    }
+
+    .acciones-detonacion .btn-principal {
+        flex: 0 1 auto;
+        padding: 8px 10px;
+        font-size: 0.7rem;
+    }
+}

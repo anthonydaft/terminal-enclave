@@ -102,6 +102,21 @@
     scrollbar-color: #f71f1f #0f0808;
 }
 
+/* Solo en pantallas donde el documento no cabe a lo ancho */
+.aviso-documento {
+    display: none;
+    margin-bottom: 8px;
+    color: #ffffff;
+    font-size: 0.68rem;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .aviso-documento {
+        display: block;
+    }
+}
+
 /* Los documentos necesitan más ancho para no cortar sus tablas y planos */
 .ventana:has(.ventana-documento) {
     width: min(720px, calc(100vw - 32px));

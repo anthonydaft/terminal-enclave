@@ -1,22 +1,30 @@
 // Escena del despegue: se abren las compuertas, sale el misil y la cámara lo sigue.
-// Necesita humo.js y sonido.js. Uso: await reproducirDespegue();
+// Necesita rendimiento.js, humo.js y sonido.js. Uso: await reproducirDespegue();
 
 const SIN_ANIMACION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DURACION_DESPEGUE = 7.6;      // segundos
 const SALIDA = 1.7;                 // el misil empieza a asomar
 const IGNICION = 3.1;               // se enciende el motor
+const MAXIMO_PARTICULAS = 420;
+const HALO_MOTOR = crearResplandor([[0, 'rgba(255, 170, 90, 1)'], [1, 'rgba(200, 30, 10, 0)']]);
+let pintorDespegue = null;          // se crea con el primer lanzamiento
 
 function reproducirDespegue() {
     const escena = document.getElementById('escenaDespegue');
     const lienzo = escena.querySelector('canvas');
     const ctx = lienzo.getContext('2d');
-    const escala = Math.min(window.devicePixelRatio || 1, 1.5);
+    const escala = Rendimiento.escala(1.5);
+    const escalaHumo = Math.min(escala, 0.8) * (Rendimiento.nivel() === 2 ? 0.8 : 1);
+    pintorDespegue ??= new PintorDeHumo(MAXIMO_PARTICULAS);
+    const pintor = pintorDespegue;
 
     escena.hidden = false;
     const ancho = window.innerWidth;
     const alto = window.innerHeight;
     lienzo.width = ancho * escala;
     lienzo.height = alto * escala;
+
+    pintor.ajustar(ancho * escalaHumo, alto * escalaHumo);
 
     const suelo = alto * 0.8;
     const centro = ancho / 2;
@@ -46,7 +54,7 @@ function reproducirDespegue() {
     }
 
     function emitir(cantidad, datos) {
-        for (let i = 0; i < cantidad && particulas.length < 420; i++) {
+        for (let i = 0; i < cantidad && particulas.length < MAXIMO_PARTICULAS; i++) {
             particulas.push({ edad: 0, variante: Math.floor(azar(0, 3)), giro: azar(0, 6), ...datos() });
         }
     }
@@ -79,7 +87,8 @@ function reproducirDespegue() {
         }
     }
 
-    function dibujarParticulas(segundos) {
+    function dibujarParticulas(segundos, temblorX, temblorY) {
+        pintor.empezar();
         for (let i = particulas.length - 1; i >= 0; i--) {
             const p = particulas[i];
             p.edad += segundos;
@@ -93,22 +102,24 @@ function reproducirDespegue() {
 
             const vida = p.edad / p.vida;
             const radio = p.tamano * (1 + vida * 2.2);
-            const tono = Math.round(limitar(p.calor * Math.exp(-p.edad * 1.7) + 0.16) * (TONOS - 1));
-            ctx.save();
-            ctx.globalAlpha = (1 - vida) * (p.opacidad ?? 0.85);
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.giro + p.edad * 0.4);
-            ctx.drawImage(IMAGENES[tono][p.variante], -radio, -radio, radio * 2, radio * 2);
-            ctx.restore();
+            const tono = limitar(p.calor * Math.exp(-p.edad * 1.7) + 0.16) * (TONOS - 1);
+            pintor.agregar(
+                (p.x + temblorX) * escalaHumo, (p.y + camara + temblorY) * escalaHumo, radio * escalaHumo,
+                p.giro + p.edad * 0.4, tono, p.variante, (1 - vida) * (p.opacidad ?? 0.85)
+            );
         }
+        pintor.terminar();
+        ctx.drawImage(pintor.lienzo, -temblorX, -camara - temblorY, ancho, alto);
     }
 
     function dibujarCielo(fuego) {
-        const cielo = ctx.createLinearGradient(0, -alto * 1.6, 0, suelo);
-        cielo.addColorStop(0, '#020101');
-        cielo.addColorStop(1, `rgb(${46 + 90 * fuego}, ${9 + 26 * fuego}, ${9 + 6 * fuego})`);
-        ctx.fillStyle = cielo;
-        ctx.fillRect(-60, -camara - 60, ancho + 120, alto + 120);
+        pintarCielo(ctx, -60, -camara - 60, ancho + 120, alto + 120, (c) => {
+            const cielo = c.createLinearGradient(0, -alto * 1.6, 0, suelo);
+            cielo.addColorStop(0, '#020101');
+            cielo.addColorStop(1, `rgb(${46 + 90 * fuego}, ${9 + 26 * fuego}, ${9 + 6 * fuego})`);
+            c.fillStyle = cielo;
+            c.fillRect(-60, -camara - 60, ancho + 120, alto + 120);
+        });
         estrellas.forEach((e) => {
             ctx.fillStyle = `rgba(255, 190, 180, ${e.brillo})`;
             ctx.fillRect(e.x, e.y - camara * 0.75, 1.6, 1.6);   // se mueven menos: están lejos
@@ -247,11 +258,8 @@ function reproducirDespegue() {
         ctx.quadraticCurveTo(centro - grueso * 0.75, y + alcance * 0.4, centro, y + alcance);
         ctx.quadraticCurveTo(centro + grueso * 0.75, y + alcance * 0.4, centro + grueso * 0.36, y);
         ctx.fill();
-        const halo = ctx.createRadialGradient(centro, y + grueso, 0, centro, y + grueso, largo * 1.1);
-        halo.addColorStop(0, `rgba(255, 170, 90, ${0.6 * fuego})`);
-        halo.addColorStop(1, 'rgba(200, 30, 10, 0)');
-        ctx.fillStyle = halo;
-        ctx.fillRect(centro - largo * 1.1, y + grueso - largo * 1.1, largo * 2.2, largo * 2.2);
+        ctx.globalAlpha = 0.6 * fuego;
+        ctx.drawImage(HALO_MOTOR, centro - largo * 1.1, y + grueso - largo * 1.1, largo * 2.2, largo * 2.2);
         ctx.restore();
     }
 
@@ -266,14 +274,16 @@ function reproducirDespegue() {
         emitirHumo(t, base);
 
         ctx.setTransform(escala, 0, 0, escala, 0, 0);
-        ctx.translate(azar(-temblor, temblor), camara + azar(-temblor, temblor));
+        const temblorX = azar(-temblor, temblor);
+        const temblorY = azar(-temblor, temblor);
+        ctx.translate(temblorX, camara + temblorY);
         const brilloSuelo = fuego * Math.exp(-Math.max(0, base) / alto);
         dibujarCielo(brilloSuelo);
         dibujarLuces(t);
         dibujarSuelo(t, brilloSuelo);
         dibujarCompuertas(t);
         dibujarMisil(base, fuego);
-        dibujarParticulas(segundos);
+        dibujarParticulas(segundos, temblorX, temblorY);
         dibujarLlama(base, fuego);
 
         // Fundido a negro al final
@@ -299,9 +309,11 @@ function reproducirDespegue() {
                 resolver();
                 return;
             }
+            requestAnimationFrame(cuadro);
+            Rendimiento.medir(ahora);
+            if (Rendimiento.nivel() === 2 && t - anterior < 0.029) return;      // 30 cuadros por segundo
             dibujar(t, Math.min(0.05, t - anterior));
             anterior = t;
-            requestAnimationFrame(cuadro);
         }
         requestAnimationFrame(cuadro);
     });

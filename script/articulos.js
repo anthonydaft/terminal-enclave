@@ -20,7 +20,11 @@ async function leerDocumento(ruta, titulo) {
         texto = 'NO SE PUDO ABRIR EL ARCHIVO EN LA TERMINAL.\nDESCÁRGUELO PARA LEERLO.';
     }
 
-    const documento = crearElemento('pre', 'ventana-documento', texto);
+    const documento = document.createElement('div');
+    documento.append(
+        crearElemento('p', 'aviso-documento', '◄ DESLICE EL DOCUMENTO PARA VER MÁS ►'),
+        crearElemento('pre', 'ventana-documento', texto)
+    );
     const respuesta = await abrirVentana({
         titulo,
         contenido: documento,
