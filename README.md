@@ -29,6 +29,8 @@ Terminal militar interactiva inspirada en el universo de Fallout, hecha con HTML
 | `script/` | Un archivo por función; cada uno explica al comienzo qué hace |
 | `css/` | Estilos |
 
+`script/marca.js` guarda en el navegador que hubo una visita y qué ciudades se destruyeron. Lo lee el minijuego de [Ávila Motors](https://github.com/anthonydaft/avila-motors), que está en la misma dirección. No se envía nada a ningún servidor.
+
 Los gráficos y los sonidos se generan por código. El inicio de sesión es parte del juego y no protege nada real. El registro de lanzamientos se guarda solo en el navegador de cada visitante.
 
 ## Verla en local

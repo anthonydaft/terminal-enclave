@@ -5,7 +5,7 @@
 //
 // Antes de la explosión se ve el lugar elegido de noche: una ciudad emblemática si el país
 // la tiene en ciudades.js, una ciudad cualquiera si no, o el mar abierto.
-// Necesita rendimiento.js, humo.js, ciudades.js y sonido.js.
+// Necesita rendimiento.js, humo.js, ciudades.js, sonido.js y marca.js.
 
 const lienzo = document.getElementById('explosion');
 const ctx = lienzo.getContext('2d');
@@ -28,6 +28,7 @@ const detonacion = JSON.parse(sessionStorage.getItem('detonacion') || 'null') ||
 };
 const CIUDAD = CIUDADES[detonacion.codigo] ?? null;
 const EN_EL_MAR = detonacion.codigo === null;
+if (CIUDAD) Marca.destruir(detonacion.codigo);
 const PRELUDIO = SIN_MOVIMIENTO ? 0 : CIUDAD ? 4.6 : 2.6;     // segundos antes de la explosión
 
 // Altura real de la nube (km) y tamaño en pantalla según la potencia (kilotones)

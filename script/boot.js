@@ -48,6 +48,7 @@ const MENSAJES = {
 // El arranque completo solo sale la primera vez; después va mucho más rápido
 const PRIMERA_VEZ = !sessionStorage.getItem('arranque_visto');
 sessionStorage.setItem('arranque_visto', 'true');
+Marca.visita();
 
 function leerDestino() {
     const pedido = new URLSearchParams(window.location.search).get('destino');
