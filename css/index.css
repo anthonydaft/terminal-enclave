@@ -1,0 +1,399 @@
+/* Reset global y tipografía de terminal */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+html {
+    background: #050805;
+    scrollbar-color: #f71f1f #0f0808;
+}
+
+body {
+    background: radial-gradient(circle, #242424 0%, #050805 100%);
+    color: #f71f1f; /* Rojo fósforo clásico */
+    position: relative;
+    padding: 20px;
+}
+
+/* Capa de líneas de escaneo CRT */
+body::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.04));
+    z-index: 999;
+    background-size: 100% 4px, 6px 100%;
+    pointer-events: none;
+    position: fixed;
+}
+
+/* Estructura de Bordes estilo Enclave */
+header, nav, section, main, footer {
+    border: 3px solid #f71f1f;
+    background-color: #0f0808;
+    box-shadow: 0 0 10px rgba(247, 31, 31, 0.15);
+    margin-bottom: 15px;
+    padding: 25px;
+}
+
+/* Encabezado */
+header {
+    text-align: center;
+}
+
+.enclave-brand {
+    font-size: 0.9rem;
+    color: #ffffff;
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+    opacity: 0.8;
+}
+
+.logo {
+    font-size: 2rem;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(247, 31, 31, 0.7);
+}
+
+/* Menú de Navegación */
+nav {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 15px;
+}
+
+nav a {
+    color: #f71f1f;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+nav a:hover {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+/* Sección de Portada con líneas cruzadas de radar militar */
+/* Portada con contenedor relativo para el Canvas */
+.hero-slider {
+    height: 450px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background-color: #050805; /* Fondo negro profundo de radar */
+}
+
+.hero-bajo {
+    height: 220px;
+}
+
+/* El Canvas se expande y se sitúa al fondo */
+#globo3D {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    opacity: 0.85;
+}
+
+/* Asegura que el contenido quede por encima del globo interactivo */
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    pointer-events: auto;
+}
+
+
+.hero-content h1 {
+    display: inline-block;
+    padding: 6px 16px;
+    background: rgba(5, 2, 2, 0.78);
+    font-size: 2.2rem;
+    margin-bottom: 25px;
+    text-align: center;
+    text-shadow: 0 0 6px #000000, 0 0 14px rgba(247, 31, 31, 0.9);
+}
+
+/* Botón ejecutable principal */
+.btn-principal {
+    display: block;
+    margin: 0 auto;
+    background-color: #f71f1f;
+    color: #050805;
+    border: 2px solid #ffffff;
+    padding: 12px 45px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 0 10px rgba(247, 31, 31, 0.5);
+    transition: all 0.2s;
+}
+
+.btn-principal:hover {
+    background-color: #ffffff;
+    color: #050805;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+}
+
+/* Bloque Inferior */
+.contenido-inferior h2 {
+    font-size: 1.6rem;
+    margin-bottom: 15px;
+    border-bottom: 1px dashed #f71f1f;
+    padding-bottom: 10px;
+}
+
+.registro {
+    padding-left: 15px;
+    border-left: 3px solid #f71f1f;
+}
+
+.descripcion {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 35px;
+    text-align: justify;
+    color: #ff4d4d;
+}
+
+/* Rejilla de tarjetas */
+.galeria-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1000px) {
+    .galeria-tarjetas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.tarjeta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background-color: #050805;
+    padding: 15px;
+    border: 1px solid #f71f1f;
+}
+
+/* Contenedor táctico de imágenes */
+.caja-imagen {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 2px solid #f71f1f;
+    background-color: #040704;
+    position: relative;
+    overflow: hidden;
+}
+
+.caja-imagen canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.etiqueta-camara {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    padding: 2px 6px;
+    background: rgba(5, 2, 2, 0.8);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+/* Documento de la página de archivos */
+.documento {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+}
+
+.documento strong {
+    color: #ffffff;
+    font-size: 1.15rem;
+}
+
+.documento i {
+    height: 5px;
+    background: rgba(247, 31, 31, 0.45);
+}
+
+.documento i:nth-of-type(2) { width: 82%; }
+.documento i:nth-of-type(3) { width: 91%; }
+.documento i:nth-of-type(4) { width: 55%; }
+
+.tarjeta:hover .documento {
+    background-color: #1c0808;
+}
+
+/* Pantallas de radar */
+.caja-imagen-radar {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 2px solid #f71f1f;
+    background-color: #040704;
+    overflow: hidden;
+}
+
+.canvas-radar {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Una 'X' técnica y minimalista solo en las esquinas (No invasiva) */
+.caja-imagen::after {
+    content: "";
+    position: absolute;
+    top: 5px; left: 5px; right: 5px; bottom: 5px;
+    border: 1px dashed rgba(247, 31, 31, 0.2);
+    pointer-events: none;
+}
+
+/* Botones de tarjetas */
+.btn-tarjeta {
+    background-color: #0f0808;
+    color: #f71f1f;
+    border: 1px solid #f71f1f;
+    padding: 8px 0;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.btn-tarjeta:hover {
+    background-color: #f71f1f;
+    color: #050805;
+    box-shadow: 0 0 10px rgba(247, 31, 31, 0.6);
+}
+
+/* Botón de sonido */
+.btn-sonido {
+    padding: 6px 14px;
+    border: 1px solid #f71f1f;
+    background: transparent;
+    color: #f71f1f;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-sonido:hover {
+    background: #f71f1f;
+    color: #050805;
+}
+
+/* Radio de la galería */
+.sintonizador {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.sintonizador h2 {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.sintonizador input {
+    width: 150px;
+    padding: 8px;
+    border: 1px solid #f71f1f;
+    background: #040704;
+    color: #ffffff;
+    font-size: 1.2rem;
+    text-align: center;
+}
+
+.sintonizador .btn-tarjeta {
+    padding: 10px 24px;
+}
+
+/* Pie de Página */
+footer {
+    text-align: center;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+    .galeria-tarjetas {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 10px;
+    }
+
+    header, nav, section, main, footer {
+        padding: 15px;
+    }
+
+    .logo {
+        font-size: 1.3rem;
+    }
+
+    nav {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-slider {
+        height: 340px;
+    }
+
+    .hero-bajo {
+        height: 170px;
+    }
+
+    .hero-content h1 {
+        font-size: 1.3rem;
+    }
+
+    .descripcion {
+        text-align: left;
+    }
+}
+
+/* La terminal se degrada según los lanzamientos (script/mundo.js) */
+[data-mundo="1"] body > :is(header, nav, main, section, footer) { filter: saturate(0.85); }
+[data-mundo="2"] body > :is(header, nav, main, section, footer) { filter: saturate(0.6) brightness(0.9); }
+[data-mundo="3"] body > :is(header, nav, main, section, footer) { filter: saturate(0.35) brightness(0.78); }

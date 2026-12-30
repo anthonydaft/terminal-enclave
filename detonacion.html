@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VISUALIZACIÓN DE EVENTO TÉRMICO - ENCLAVE</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/detonacion.css">
+</head>
+<body class="cuerpo-detonacion">
+
+    <canvas id="explosion" aria-label="Simulación de una explosión nuclear"></canvas>
+
+    <div class="capa-textos">
+        <div class="alerta-critica">
+            <h1>[! EVACUACIÓN INMEDIATA !]</h1>
+            <p>> DETONACIÓN CONFIRMADA / REGISTRO S7-OMEGA</p>
+        </div>
+
+        <div class="pie-detonacion">
+            <dl class="telemetria">
+                <dt>TIEMPO</dt><dd id="dato-tiempo"></dd>
+                <dt>POTENCIA</dt><dd id="dato-potencia"></dd>
+                <dt>SECTOR</dt><dd id="dato-sector"></dd>
+                <dt>COORDENADAS</dt><dd id="dato-coordenadas"></dd>
+                <dt>ALTURA NUBE</dt><dd id="dato-altura"></dd>
+                <dt>TEMPERATURA</dt><dd id="dato-temperatura"></dd>
+            </dl>
+
+            <div class="acciones-detonacion">
+                <button class="btn-principal btn-secundario" type="button" data-sonido></button>
+                <button class="btn-principal btn-secundario" type="button" id="btnRepetir">REPETIR</button>
+                <button class="btn-principal" type="button" onclick="window.location.href='boot.html?destino=index'">REINICIAR TERMINAL</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script/sonido.js"></script>
+    <script src="script/humo.js"></script>
+    <script src="script/detonacion.js"></script>
+</body>
+</html>

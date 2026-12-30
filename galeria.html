@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RECONOCIMIENTO SATELITAL - ENCLAVE</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/ventana.css">
+
+    <script src="script/acceso.js" data-pagina="galeria"></script>
+</head>
+<body>
+
+    <!-- Encabezado Militar -->
+    <header>
+        <div class="enclave-brand">[ RED DE MONITOREO ORBITAL DE ACCESO DIRECTO ]</div>
+        <div class="logo">SISTEMA DE RECONOCIMIENTO "COBALTO"</div>
+    </header>
+
+    <!-- Barra de Navegación Dinámica -->
+    <nav>
+        <a href="boot.html?destino=index">> INTERFAZ_PRINCIPAL</a>
+        <a href="boot.html?destino=login">> ACCESO_SILO</a>
+        <a href="boot.html?destino=articulos">> ARCHIVOS_CLASIFICADOS</a>
+        <a href="boot.html?destino=galeria">> RECONOCIMIENTO_SATELITAL</a>
+    </nav>
+
+    <!-- Sección de Portada (Estilo Hero) -->
+    <section class="hero-slider hero-bajo">
+        <div class="hero-content">
+            <h1>ALIMENTACIÓN DE VÍDEO EN VIVO: SAT-09</h1>
+            <p style="color: #ffffff; letter-spacing: 2px; font-size: 0.9rem;">ENLACE DE COMUNICACIÓN DE BAJA LATENCIA ESTABLECIDO</p>
+        </div>
+    </section>
+
+    <!-- Contenido Principal: Feed de Cámaras y Radar -->
+    <main class="contenido-inferior">
+        <h2>> MONITORES DE VIGILANCIA PERIMETRAL</h2>
+        <p class="descripcion">
+            Los siguientes cuadrantes muestran telemetría analógica en tiempo real recolectada por los arreglos satelitales Poseidón. Al hacer clic en los comandos inferiores de cada monitor, podrá forzar la sincronización de barridos de ondas electromagnéticas o simular el anclaje de coordenadas en los búnkeres de la superficie.
+        </p>
+
+        <!-- Cuadrícula de 4 Tarjetas con Monitores de Radar Dinámicos -->
+        <div class="galeria-tarjetas">
+            <div class="tarjeta">
+                <div class="caja-imagen-radar">
+                    <canvas class="canvas-radar"></canvas>
+                </div>
+                <button class="btn-tarjeta" type="button" data-orden="norte">ANCLAR_SECTOR_A</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen-radar">
+                    <canvas class="canvas-radar"></canvas>
+                </div>
+                <button class="btn-tarjeta" type="button" data-orden="este">ANCLAR_SECTOR_B</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen-radar">
+                    <canvas class="canvas-radar"></canvas>
+                </div>
+                <button class="btn-tarjeta" type="button" data-orden="barrido">BARRIDO_OBLICUO</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen-radar">
+                    <canvas class="canvas-radar"></canvas>
+                </div>
+                <button class="btn-tarjeta" type="button" data-orden="lente">CALIBRAR_LENTE</button>
+            </div>
+        </div>
+
+        <form class="sintonizador" id="formularioRadio">
+            <h2>> SINTONIZADOR DE EMERGENCIA</h2>
+            <label for="frecuencia">FRECUENCIA (MHz)</label>
+            <input id="frecuencia" type="text" inputmode="decimal" placeholder="000.000" maxlength="7" autocomplete="off" required>
+            <button class="btn-tarjeta" type="submit">SINTONIZAR</button>
+        </form>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer>
+        <p>SISTEMA OPERATIVO PROPIEDAD DEL ENCLAVE MILITARY BASE Y JASA © 2026</p>
+        <p>RECONOCIMIENTO MULTIESPECTRAL: ACTIVO_SEÑAL_OK / <span data-estado-mundo></span></p>
+        <button class="btn-sonido" type="button" data-sonido></button>
+    </footer>
+
+    <script src="script/sonido.js"></script>
+    <script src="script/mundo.js"></script>
+    <script src="script/ventana.js"></script>
+    <script src="script/galeria.js"></script>
+    <script src="script/radio.js"></script>
+</body>
+</html>

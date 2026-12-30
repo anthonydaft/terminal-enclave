@@ -1,0 +1,36 @@
+======================================================================
+  ENCLAVE - DEPARTAMENTO DE INTELIGENCIA MILITAR
+  FILE_01.TXT  /  MANIFIESTO MILITAR            CLASIFICACIÓN: OMEGA
+======================================================================
+
+BASE:        MARIPOSA
+OPERACIÓN:   ANCLAJE
+FECHA:       17 OCT 2277
+
+1. PERSONAL ASIGNADO
+----------------------------------------------------------------------
+  ESCUADRON     FUNCIÓN                        EFECTIVOS   ESTADO
+  ALFA-6        Seguridad del perímetro            24       ACTIVO
+  BRAVO-2       Mantenimiento del silo             11       ACTIVO
+  CHARLIE-9     Reconocimiento exterior             8       SIN SEÑAL
+  DELTA-1       Comunicaciones orbitales            6       ACTIVO
+
+2. EQUIPO
+----------------------------------------------------------------------
+  Servoarmadura Mk. II ................................ 16 unidades
+  Rifle de plasma ..................................... 40 unidades
+  Células de energía .................................. 2 300
+  Centinelas automatizados ............................ 5
+
+3. ÓRDENES
+----------------------------------------------------------------------
+  - Mantener cerrado el Sector 7 hasta nuevo aviso.
+  - Nadie sale a la superficie sin autorización del oficial de guardia.
+  - CHARLIE-9 salió hacia S-07 y no responde desde hace 72 horas. No enviar rescate.
+
+NOTA MANUSCRITA:
+  "Las puertas del Sector 7 se abrieron solas anoche. Dos veces."
+
+======================================================================
+  DOCUMENTO DE FICCIÓN - PROYECTO DE FANS
+======================================================================

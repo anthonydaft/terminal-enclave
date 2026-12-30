@@ -1,0 +1,268 @@
+/* Silo Omega: mapa táctico y panel de lanzamiento */
+
+.centro-de-mando {
+    padding: 20px;
+}
+
+.barra-tactica {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.defcon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+}
+
+.defcon span {
+    width: 34px;
+    padding: 5px 0;
+    border: 1px solid rgba(247, 31, 31, 0.5);
+    text-align: center;
+    opacity: 0.45;
+}
+
+.defcon .activo {
+    background: #f71f1f;
+    color: #ffffff;
+    opacity: 1;
+    box-shadow: 0 0 18px #f71f1f;
+}
+
+/* En pantallas pequeñas el mapa se desplaza hacia los lados */
+.contenedor-tactico {
+    position: relative;
+    border: 2px solid #f71f1f;
+    background: #050203;
+    box-shadow: 0 0 40px rgba(247, 31, 31, 0.3);
+    overflow: hidden;
+}
+
+.desplazamiento-mapa {
+    overflow-x: auto;
+    scrollbar-color: #f71f1f #0f0808;
+    scrollbar-width: thin;
+}
+
+#canvasMapa {
+    display: block;
+    width: 100%;
+    min-width: 860px;
+    aspect-ratio: 2.02 / 1;
+    cursor: crosshair;
+}
+
+#canvasMapa:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+}
+
+/* Cuenta atrás sobre el mapa */
+.cuenta-atras {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0;
+    color: #ffffff;
+    font-size: clamp(9rem, 30vw, 24rem);
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: 0 0 40px #f71f1f, 0 0 120px #f71f1f;
+    pointer-events: none;
+}
+
+.cuenta-atras[hidden] {
+    display: none;
+}
+
+.contenedor-tactico::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    pointer-events: none;
+}
+
+.en-alerta::after {
+    box-shadow: inset 0 0 140px rgba(247, 31, 31, 0.75);
+    animation: pulso-alerta 1s ease-in-out infinite;
+}
+
+.fundido-blanco::after {
+    background: #ffffff;
+    animation: fundir 1s ease-in both;
+}
+
+@keyframes pulso-alerta {
+    50% { opacity: 0.35; }
+}
+
+@keyframes fundir {
+    from { background: rgba(255, 255, 255, 0); }
+}
+
+.sacudida-leve { animation: sacudir 0.12s linear 6; }
+.sacudida-fuerte { animation: sacudir 0.09s linear 14; }
+
+@keyframes sacudir {
+    25% { transform: translate(-7px, 4px); }
+    50% { transform: translate(6px, -5px); }
+    75% { transform: translate(-4px, -4px); }
+}
+
+/* Panel inferior */
+.panel-lanzamiento {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 20px;
+    align-items: center;
+    margin-top: 14px;
+    padding: 18px 22px;
+    border: 2px solid #f71f1f;
+    background: #0f0808;
+}
+
+.datos-objetivo {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    font-size: 0.95rem;
+}
+
+.datos-objetivo dt {
+    font-weight: bold;
+}
+
+.datos-objetivo dd {
+    color: #ffffff;
+}
+
+.potencia {
+    border: 0;
+}
+
+.potencia legend {
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.potencia label {
+    display: block;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.potencia input {
+    accent-color: #f71f1f;
+}
+
+.btn-principal:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+    .centro-de-mando {
+        padding: 12px;
+    }
+
+    .panel-lanzamiento {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-principal {
+        width: 100%;
+        padding-inline: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .en-alerta::after {
+        animation: none;
+    }
+}
+
+/* Aviso para pantallas pequeñas */
+.aviso-mapa {
+    display: none;
+    margin-top: 8px;
+    color: #ffffff;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+@media (max-width: 920px) {
+    .aviso-mapa {
+        display: block;
+    }
+}
+
+/* Escena del despegue, a pantalla completa */
+.escena-despegue {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #050203;
+}
+
+.escena-despegue[hidden] {
+    display: none;
+}
+
+.escena-despegue canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.escena-despegue p {
+    position: absolute;
+    right: 20px;
+    bottom: 18px;
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+/* Registro de lanzamientos */
+.registro-lanzamientos {
+    margin: 14px 0 0;
+    border-width: 2px;
+}
+
+.registro-lanzamientos h2 {
+    font-size: 1.2rem;
+}
+
+.registro-lanzamientos .btn-sonido {
+    margin-top: 14px;
+}
+
+.tabla-desplazable {
+    max-height: 260px;
+    overflow: auto;
+    scrollbar-color: #f71f1f #0f0808;
+}
+
+.registro-lanzamientos table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.registro-lanzamientos th,
+.registro-lanzamientos td {
+    padding: 7px 10px;
+    border-bottom: 1px dashed rgba(247, 31, 31, 0.4);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.registro-lanzamientos td {
+    color: #ffffff;
+}

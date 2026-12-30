@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHIVOS CLASIFICADOS - ENCLAVE</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/ventana.css">
+
+    <script src="script/acceso.js" data-pagina="articulos"></script>
+</head>
+<body>
+
+    <!-- Encabezado Militar -->
+    <header>
+        <div class="enclave-brand">[ DEPARTAMENTO DE INTELIGENCIA MILITAR ]</div>
+        <div class="logo">REPOSITORIO DE DATOS "MARIPOSA"</div>
+    </header>
+
+    <!-- Barra de Navegación Dinámica -->
+    <nav>
+        <a href="boot.html?destino=index">> INTERFAZ_PRINCIPAL</a>
+        <a href="boot.html?destino=login">> ACCESO_SILO</a>
+        <a href="boot.html?destino=articulos">> ARCHIVOS_CLASIFICADOS</a>
+        <a href="boot.html?destino=galeria">> RECONOCIMIENTO_SATELITAL</a>
+    </nav>
+
+    <!-- Sección de Portada (Estilo Hero) -->
+    <section class="hero-slider hero-bajo">
+        <div class="hero-content">
+            <h1>REGISTROS SENSORIZADOS ENCRIPTADOS</h1>
+            <p style="color: #ffffff; letter-spacing: 2px; font-size: 0.9rem;">NIVEL DE ACCESO: RESTRINGIDO / OJOS SOLAMENTE</p>
+        </div>
+    </section>
+
+    <!-- Contenido Principal: Artículos en formato bitácora -->
+    <main class="contenido-inferior">
+        <h2>> ENTRADAS DE DIARIO DEL COMANDO CENTRAL</h2>
+        
+        <p class="descripcion registro">
+            <strong>[REGISTRO #01-A] - OPERACIÓN ANCLAJE:</strong><br>
+            Los subsistemas de Poseidón Netos han detectado fluctuaciones de energía en el cuadrante sur. Se ha ordenado el despliegue inmediato de patrullas de infantería automatizadas para asegurar el perímetro exterior de las instalaciones de almacenamiento nuclear.
+        </p>
+
+        <p class="descripcion registro">
+            <strong>[REGISTRO #01-B] - PROYECTO PUREZA REACONDICIONADO:</strong><br>
+            Los científicos del complejo científico militar reportan un avance del 87% en el descifrado de las señales de transmisión de la Hermandad. Las contramedidas electrónicas están listas para su ejecución en caso de un ataque coordinado a los repetidores satelitales.
+        </p>
+
+        <p class="descripcion registro">
+            <strong>[REGISTRO #02-A] - PROTOCOLO DE CONTINGENCIA:</strong><br>
+            En caso de pérdida total de conexión con el silo de acceso central, todo el personal debe asegurar las bases de datos locales, activar las cargas de termita de borrado físico y proceder a las cámaras de evacuación profunda bajo el Sector 7.
+        </p>
+
+        <!-- Documentos de la carpeta archivos/ -->
+        <h2>> DOCUMENTOS DISPONIBLES</h2>
+        <div class="galeria-tarjetas">
+            <div class="tarjeta">
+                <div class="caja-imagen documento">
+                    <strong>FILE_01.TXT</strong>
+                    <span>MANIFIESTO MILITAR</span>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+                <button class="btn-tarjeta" type="button" data-archivo="archivos/manifiesto_militar.txt" data-titulo="FILE_01.TXT - MANIFIESTO MILITAR">ABRIR</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen documento">
+                    <strong>FILE_02.TXT</strong>
+                    <span>PLANOS DEL BÚNKER</span>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+                <button class="btn-tarjeta" type="button" data-archivo="archivos/planos_bunker.txt" data-titulo="FILE_02.TXT - PLANOS DEL BÚNKER">ABRIR</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen documento">
+                    <strong>FILE_03.TXT</strong>
+                    <span>FRECUENCIAS DE RADIO</span>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+                <button class="btn-tarjeta" type="button" data-archivo="archivos/frecuencias_radio.txt" data-titulo="FILE_03.TXT - FRECUENCIAS DE RADIO">ABRIR</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen documento">
+                    <strong>FILE_04.TXT</strong>
+                    <span>SUMINISTROS</span>
+                    <i></i><i></i><i></i><i></i>
+                </div>
+                <button class="btn-tarjeta" type="button" data-archivo="archivos/suministros.txt" data-titulo="FILE_04.TXT - SUMINISTROS">ABRIR</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer>
+        <p>SISTEMA OPERATIVO PROPIEDAD DEL ENCLAVE MILITARY BASE Y JASA © 2026</p>
+        <p>ESTADO DE LOS ARCHIVOS: SEGURO_INTEGRIDAD_OK / <span data-estado-mundo></span></p>
+        <button class="btn-sonido" type="button" data-sonido></button>
+    </footer>
+
+    <script src="script/sonido.js"></script>
+    <script src="script/mundo.js"></script>
+    <script src="script/ventana.js"></script>
+    <script src="script/articulos.js"></script>
+</body>
+</html>

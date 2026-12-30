@@ -1,0 +1,26 @@
+======================================================================
+  ENCLAVE - COMUNICACIONES
+  FILE_03.TXT  /  FRECUENCIAS DE RADIO          CLASIFICACIÓN: SECRETO
+======================================================================
+
+  CANAL      FRECUENCIA     USO
+  --------------------------------------------------------------------
+  EYE-1      121.500 MHz    Emergencia de la base
+  SAT-09     137.912 MHz    Enlace orbital COBALTO
+  ALFA-6     243.000 MHz    Patrullas del perímetro
+  OMEGA      406.025 MHz    Silo nuclear (solo oficiales)
+  ????       000.007 MHz    Origen desconocido. Se escucha respirar.
+
+  TRANSCRIPCIÓN - CANAL OMEGA - 03:14 H
+  --------------------------------------------------------------------
+  OPERADOR:   Silo Omega, identifíquese.
+  VOZ:        Aquí el SARGENTO DENNIS. Olvide la tarjeta otra vez.
+  OPERADOR:   Sargento, use el teclado. ¿Recuerda la clave?
+  VOZ:        Del uno al nueve, en orden. Como la de mi maleta.
+  OPERADOR:   Señor... esta línea no está cifrada.
+  VOZ:        ...
+  [ FIN DE LA TRANSMISIÓN ]
+
+======================================================================
+  DOCUMENTO DE FICCIÓN - PROYECTO DE FANS
+======================================================================

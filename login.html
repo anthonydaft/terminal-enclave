@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOGIN - ENCLAVE TERMINAL</title>
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/ventana.css">
+    
+    <script src="script/acceso.js" data-pagina="login"></script>
+</head>
+<body>
+
+    <div class="form">
+        <!-- Logo Vectorial del Enclave -->
+        <div class="enclave-logo">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <g class="stars">
+                    <polygon points="50,11 52,15 56,15 53,18 54,22 50,20 46,22 47,18 44,15 48,15" />
+                    <polygon points="69,16 71,20 75,19 72,22 74,26 70,24 66,26 68,22 65,19 69,20" />
+                    <polygon points="84,31 85,35 89,33 86,37 87,41 83,39 80,41 81,37 78,33 82,35" />
+                    <polygon points="89,50 90,54 94,52 91,55 92,59 89,57 86,59 87,55 84,52 88,54" />
+                    <polygon points="84,69 85,73 89,71 86,74 87,78 83,76 80,78 81,74 78,71 82,73" />
+                    <polygon points="69,84 71,88 75,87 72,90 74,94 70,92 66,94 68,90 65,87 69,88" />
+                    <polygon points="50,89 52,93 56,93 53,96 54,100 50,98 46,100 47,96 44,93 48,93" />
+                    <polygon points="31,84 33,88 37,87 34,90 35,94 31,92 27,94 29,90 26,87 30,88" />
+                    <polygon points="16,69 17,73 21,71 18,74 19,78 15,76 12,78 13,74 10,71 14,73" />
+                    <polygon points="11,50 12,54 16,52 13,55 14,59 11,57 8,59 9,55 6,52 10,54" />
+                    <polygon points="16,31 17,35 21,33 18,37 19,41 15,39 12,41 13,37 10,33 14,35" />
+                    <polygon points="31,16 33,20 37,19 34,22 35,26 31,24 27,26 29,22 26,19 30,20" />
+                </g>
+                <text x="50" y="64" font-family="'Courier New', monospace" font-weight="900" font-size="42" text-anchor="middle" class="enclave-letter">E</text>
+            </svg>
+        </div>
+
+        <h1>INICIO DE SESIÓN</h1>
+        
+         <!-- Formulario Asegurado por Contraseña de la Base Militar -->
+        <form id="formularioLogin">
+            <div class="username">
+                <label for="inputUsuario">Nombre de Usuario</label>
+                <input type="text" id="inputUsuario" required placeholder="INGRESAR IDENTIFICADOR">
+            </div>
+
+            <div class="contra">
+                <label for="inputContra">Contraseña</label>
+                <input type="password" id="inputContra" required placeholder="••••••••">
+            </div>
+            
+            <button class="recordar" type="button">¿Olvidó su contraseña?</button>
+            <input type="submit" value="Iniciar Protocolo">
+            
+            <div class="registrarse">
+                ¿Eres Nuevo usuario? por favor consultar con soporte técnico de la base militar <a href="boot.html?destino=index">mariposa</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="script/sonido.js"></script>
+    <script src="script/ventana.js"></script>
+    <script src="script/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+/* Ventanas emergentes con el estilo de la terminal */
+
+.ventana {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 3px solid #f71f1f;
+    background: #0f0808;
+    color: #f71f1f;
+    box-shadow: 0 0 45px rgba(247, 31, 31, 0.45), inset 0 0 40px rgba(247, 31, 31, 0.08);
+    overflow: hidden;
+    animation: encender-ventana 0.28s ease-out;
+}
+
+.ventana[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.ventana::backdrop {
+    background: repeating-linear-gradient(rgba(5, 0, 0, 0.82) 0 2px, rgba(20, 0, 0, 0.82) 2px 4px);
+}
+
+/* Se enciende como un monitor de tubo */
+@keyframes encender-ventana {
+    0% { transform: scale(1, 0.01); filter: brightness(4); }
+    60% { transform: scale(1, 1.02); filter: brightness(1.6); }
+    100% { transform: none; filter: none; }
+}
+
+.ventana-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 15px;
+    background: #f71f1f;
+    color: #050805;
+}
+
+.ventana-titulo {
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+.ventana-cerrar {
+    border: 0;
+    background: none;
+    color: #050805;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ventana-cerrar:hover {
+    color: #ffffff;
+}
+
+.ventana-cuerpo {
+    padding: 22px 20px 8px;
+    overflow: auto;
+    scrollbar-color: #f71f1f #0f0808;
+}
+
+.ventana-linea {
+    margin-bottom: 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 6px rgba(247, 31, 31, 0.5);
+}
+
+.ventana-barra {
+    height: 22px;
+    margin-top: 16px;
+    padding: 3px;
+    border: 2px solid #f71f1f;
+}
+
+.ventana-relleno {
+    width: 0;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, #f71f1f 0 10px, transparent 10px 13px);
+}
+
+.ventana-porcentaje {
+    margin: 6px 0 10px;
+    color: #ffffff;
+    font-size: 0.85rem;
+}
+
+.ventana-documento {
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 1px dashed rgba(247, 31, 31, 0.5);
+    background: #050805;
+    color: #ff6b6b;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    white-space: pre;
+    overflow-x: auto;
+    scrollbar-color: #f71f1f #0f0808;
+}
+
+/* Los documentos necesitan más ancho para no cortar sus tablas y planos */
+.ventana:has(.ventana-documento) {
+    width: min(720px, calc(100vw - 32px));
+}
+
+.ventana-campo {
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 10px;
+    border: 1px solid #f71f1f;
+    background: #050805;
+    color: #ffffff;
+    font-size: 1.2rem;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.ventana-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 66px;
+    padding: 12px 20px 18px;
+}
+
+.btn-ventana {
+    padding: 9px 18px;
+    border: 2px solid #f71f1f;
+    background: transparent;
+    color: #f71f1f;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-ventana-principal,
+.btn-ventana:hover {
+    background: #f71f1f;
+    color: #050805;
+}
+
+.btn-ventana-principal:hover {
+    background: #ffffff;
+}
+
+.btn-ventana:focus-visible,
+.ventana-cerrar:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* Variante de peligro: franjas de advertencia */
+.ventana-alerta .ventana-cabecera {
+    background: repeating-linear-gradient(-45deg, #f71f1f 0 16px, #a80d0d 16px 32px);
+    color: #ffffff;
+}
+
+.ventana-alerta .ventana-cerrar {
+    color: #ffffff;
+}
+
+.ventana-alerta .ventana-linea:first-child {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ventana {
+        animation: none;
+    }
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITIO DE LANZAMIENTO - ENCLAVE</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/ventana.css">
+    <link rel="stylesheet" href="css/silo.css">
+    <script src="script/acceso.js" data-pagina="silo"></script>
+</head>
+<body>
+
+    <header>
+        <div class="enclave-brand">[ SISTEMA DE REPRESALIA AUTOMATIZADA ]</div>
+        <div class="logo">CONTROL DE SILO NUCLEAR OMEGA</div>
+    </header>
+
+    <nav>
+        <a href="boot.html?destino=index">> INTERFAZ_PRINCIPAL</a>
+        <a href="boot.html?destino=silo">> SILO_MISILES</a>
+        <a href="boot.html?destino=articulos">> ARCHIVOS_CLASIFICADOS</a>
+        <a href="boot.html?destino=galeria">> RECONOCIMIENTO_SATELITAL</a>
+    </nav>
+
+    <main class="contenido-inferior centro-de-mando">
+        <h2>> SELECCIÓN DE OBJETIVO</h2>
+
+        <div class="barra-tactica">
+            <div class="defcon">
+                DEFCON
+                <span>5</span>
+                <span class="activo">4</span>
+                <span>3</span>
+                <span>2</span>
+                <span>1</span>
+            </div>
+            <button class="btn-sonido" type="button" data-sonido></button>
+        </div>
+
+        <!-- Mapa mundial: lo dibuja script/silo.js -->
+        <div class="contenedor-tactico">
+            <div class="desplazamiento-mapa">
+                <canvas id="canvasMapa" tabindex="0" aria-label="Mapa mundial. Use las flechas para mover la mira y Enter para fijar el objetivo."></canvas>
+            </div>
+            <div class="cuenta-atras" id="cuentaAtras" hidden></div>
+        </div>
+        <p class="aviso-mapa">◄ DESLICE EL MAPA PARA VER MÁS ►</p>
+
+        <div class="panel-lanzamiento">
+            <dl class="datos-objetivo">
+                <dt>COORDENADAS</dt><dd id="coordenadas">--.--- / --.---</dd>
+                <dt>SECTOR</dt><dd id="sector">---</dd>
+                <dt>DISTANCIA</dt><dd id="distancia">---</dd>
+                <dt>VUELO</dt><dd id="vuelo">---</dd>
+                <dt>ESTADO</dt><dd id="estado" aria-live="polite">ESPERANDO OBJETIVO. PULSE SOBRE EL MAPA.</dd>
+            </dl>
+
+            <fieldset class="potencia">
+                <legend>POTENCIA</legend>
+                <label><input type="radio" name="potencia" value="100"> 100 KILOTONES</label>
+                <label><input type="radio" name="potencia" value="1000" checked> 1 MEGATÓN</label>
+                <label><input type="radio" name="potencia" value="50000"> 50 MEGATONES</label>
+            </fieldset>
+
+            <button class="btn-principal" id="btnLanzar" type="button" disabled>INICIAR IGNICIÓN</button>
+        </div>
+
+        <section class="registro-lanzamientos">
+            <h2>> REGISTRO DE LANZAMIENTOS</h2>
+            <p id="registroVacio">SIN LANZAMIENTOS. EL MUNDO SIGUE EN PIE.</p>
+            <div class="tabla-desplazable">
+                <table id="tablaRegistro" hidden>
+                    <thead>
+                        <tr><th>N.º</th><th>FECHA</th><th>SECTOR</th><th>POTENCIA</th><th>COORDENADAS</th></tr>
+                    </thead>
+                    <tbody id="filasRegistro"></tbody>
+                </table>
+            </div>
+            <button class="btn-sonido" id="btnReiniciar" type="button" hidden>REINICIAR EL MUNDO</button>
+        </section>
+    </main>
+
+    <!-- Escena del despegue: la dibuja script/despegue.js -->
+    <div class="escena-despegue" id="escenaDespegue" hidden>
+        <canvas aria-label="Despegue del misil"></canvas>
+        <p>PULSE PARA OMITIR</p>
+    </div>
+
+    <footer>
+        <p>SISTEMA OPERATIVO PROPIEDAD DEL ENCLAVE MILITARY BASE Y JASA © 2026</p>
+        <p><span data-estado-mundo></span> / SIMULACIÓN DE FICCIÓN</p>
+    </footer>
+
+    <script src="script/mapa.js"></script>
+    <script src="script/sonido.js"></script>
+    <script src="script/ventana.js"></script>
+    <script src="script/mundo.js"></script>
+    <script src="script/humo.js"></script>
+    <script src="script/despegue.js"></script>
+    <script src="script/silo.js"></script>
+</body>
+</html>

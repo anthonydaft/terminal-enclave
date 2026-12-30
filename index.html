@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL CENTRAL - ENCLAVE</title>
+    <link rel="stylesheet" href="css/index.css">
+
+    <script src="script/acceso.js" data-pagina="index"></script>
+
+</head>
+
+<body>
+
+    <!-- Encabezado con estética militar -->
+    <header>
+        <div class="enclave-brand">[ RED DE DEFENSA CENTRAL POSEIDON ]</div>
+        <div class="logo">ENCLAVE SYSTEM v4.02</div>
+    </header>
+
+    <!-- Barra de Navegación Dinámica -->
+    <nav>
+        <a href="boot.html?destino=index">> INTERFAZ_PRINCIPAL</a>
+        <a href="boot.html?destino=login">> ACCESO_SILO</a>
+        <a href="boot.html?destino=articulos">> ARCHIVOS_CLASIFICADOS</a>
+        <a href="boot.html?destino=galeria">> RECONOCIMIENTO_SATELITAL</a>
+    </nav>
+
+    <!-- Sección de Portada con Globo 3D Táctico en Tiempo Real -->
+    <section class="hero-slider">
+        <!-- El canvas generará las líneas matemáticas del mundo girando -->
+        <canvas id="globo3D"></canvas>
+        
+        <div class="hero-content">
+            <h1>MONITORIZACIÓN GLOBAL SECTOR 7</h1><br>
+            <button class="btn-principal" onclick="window.location.href='boot.html?destino=login'">EJECUTAR PROTOCOLO</button>
+        </div>
+    </section>
+
+    <!-- Contenido Inferior Terminal -->
+    <main class="contenido-inferior">
+        <h2>> ESTATUS OPERATIVO DEL COMPLEJO</h2>
+        <p class="descripcion">
+            ADVERTENCIA: El acceso no autorizado a este terminal está estrictamente prohibido por la ley militar del Enclave. Todos los registros de datos, transmisiones de paquetes y coordenadas satelitales entrantes están cifrados mediante algoritmos cuánticos de la instalación Mariposa. Asegúrese de limpiar sus credenciales antes de abandonar el perímetro de la terminal.
+        </p>
+
+        <!-- Cuadrícula de 4 Tarjetas estilo Monitor Militar -->
+        <div class="galeria-tarjetas">
+            <div class="tarjeta">
+                <div class="caja-imagen">
+                    <canvas data-escena="pasillo" aria-label="Pasillo del búnker, sector A"></canvas>
+                    <span class="etiqueta-camara">PASILLO_A</span>
+                </div>
+                <button class="btn-tarjeta" type="button" onclick="window.location.href='boot.html?destino=articulos'">LOGS_A</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen">
+                    <canvas data-escena="registros" aria-label="Registros del sistema"></canvas>
+                    <span class="etiqueta-camara">REGISTRO_B</span>
+                </div>
+                <button class="btn-tarjeta" type="button" onclick="window.location.href='boot.html?destino=articulos'">LOGS_B</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen">
+                    <canvas data-escena="exterior" aria-label="Cámara exterior"></canvas>
+                    <span class="etiqueta-camara">EXTERIOR_01</span>
+                </div>
+                <button class="btn-tarjeta" type="button" onclick="window.location.href='boot.html?destino=galeria'">CAM_01</button>
+            </div>
+            <div class="tarjeta">
+                <div class="caja-imagen">
+                    <canvas data-escena="estatica" aria-label="Cámara sin señal"></canvas>
+                    <span class="etiqueta-camara">NIVEL_5</span>
+                </div>
+                <button class="btn-tarjeta" type="button" onclick="window.location.href='boot.html?destino=galeria'">CAM_02</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer>
+        <p>SISTEMA OPERATIVO PROPIEDAD DEL ENCLAVE MILITARY BASE Y JASA © 2026</p>
+        <p><span data-estado-mundo></span> / <span id="personal">PERSONAL REGISTRADO: 9</span></p>
+        <p>PROYECTO DE FANS, SIN FINES COMERCIALES. NO AFILIADO A BETHESDA.</p>
+        <button class="btn-sonido" type="button" data-sonido></button>
+    </footer>
+
+    <script src="script/sonido.js"></script>
+    <script src="script/mapa.js"></script>
+    <script src="script/mundo.js"></script>
+    <script src="script/index.js"></script>
+    <script src="script/camaras.js"></script>
+</body>
+</html>

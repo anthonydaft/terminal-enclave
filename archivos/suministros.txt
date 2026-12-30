@@ -1,0 +1,25 @@
+======================================================================
+  ENCLAVE - LOGÍSTICA
+  FILE_04.TXT  /  COORDENADAS DE SUMINISTROS    CLASIFICACIÓN: SECRETO
+======================================================================
+
+  DEPOSITO     CUADRANTE     CONTENIDO                     ESTADO
+  --------------------------------------------------------------------
+  D-01         A-14          Agua purificada, 9 000 L      SEGURO
+  D-02         C-03          Raciones, 14 000 cajas        SEGURO
+  D-03         F-22          Medicinas y antirradiación    SAQUEADO
+  D-04         H-09          Núcleos de fusión, 36         SEGURO
+  D-05         S-07          [ DATOS ELIMINADOS ]          NO ACERCARSE
+
+  RUTA RECOMENDADA
+  --------------------------------------------------------------------
+  A-14  -->  C-03  -->  H-09  -->  BASE MARIPOSA
+
+  Radiación media en la ruta: 0.8 RAD/s. Tiempo máximo: 40 minutos.
+
+  AVISO:
+  Todo grupo que pasa por S-07 vuelve con uno de más. Siempre uno.
+
+======================================================================
+  DOCUMENTO DE FICCIÓN - PROYECTO DE FANS
+======================================================================
