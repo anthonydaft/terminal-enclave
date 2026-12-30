@@ -13,17 +13,23 @@
 
     <canvas id="explosion" aria-label="Simulación de una explosión nuclear"></canvas>
 
+    <!-- Nombre del lugar antes de la explosión -->
+    <div class="rotulo-lugar" aria-live="polite">
+        <strong id="rotulo-ciudad"></strong>
+        <span id="rotulo-pais"></span>
+    </div>
+
     <div class="capa-textos">
         <div class="alerta-critica">
             <h1>[! EVACUACIÓN INMEDIATA !]</h1>
-            <p>> DETONACIÓN CONFIRMADA / REGISTRO S7-OMEGA</p>
+            <p id="aviso-impacto"></p>
         </div>
 
         <div class="pie-detonacion">
             <dl class="telemetria">
                 <dt>TIEMPO</dt><dd id="dato-tiempo"></dd>
                 <dt>POTENCIA</dt><dd id="dato-potencia"></dd>
-                <dt>SECTOR</dt><dd id="dato-sector"></dd>
+                <dt>LUGAR</dt><dd id="dato-lugar"></dd>
                 <dt>COORDENADAS</dt><dd id="dato-coordenadas"></dd>
                 <dt>ALTURA NUBE</dt><dd id="dato-altura"></dd>
                 <dt>TEMPERATURA</dt><dd id="dato-temperatura"></dd>
@@ -40,6 +46,7 @@
     <script src="script/sonido.js"></script>
     <script src="script/rendimiento.js"></script>
     <script src="script/humo.js"></script>
+    <script src="script/ciudades.js"></script>
     <script src="script/detonacion.js"></script>
 </body>
 </html>

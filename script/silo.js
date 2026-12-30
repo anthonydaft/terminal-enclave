@@ -1,6 +1,6 @@
 // Silo Omega: mapa mundial táctico y simulación de lanzamiento.
 // Necesita mapa.js (costas y fronteras), sonido.js, ventana.js, humo.js,
-// despegue.js, mundo.js y rendimiento.js.
+// despegue.js, mundo.js, rendimiento.js, paises.js y ciudades.js.
 
 const ROJO = '247, 31, 31';
 const SILO = { lon: -123.5, lat: 36.5 };      // plataforma Poseidón, frente a California
@@ -31,11 +31,11 @@ const cuentaAtras = document.getElementById('cuentaAtras');
 const btnLanzar = document.getElementById('btnLanzar');
 const defcon = document.querySelectorAll('.defcon span');
 const datos = Object.fromEntries(
-    ['coordenadas', 'sector', 'distancia', 'vuelo', 'estado'].map((id) => [id, document.getElementById(id)])
+    ['pais', 'coordenadas', 'sector', 'distancia', 'vuelo', 'estado'].map((id) => [id, document.getElementById(id)])
 );
 
 const fondo = document.createElement('canvas');   // mapa ya dibujado, para no repetirlo en cada cuadro
-let trazoTierra = new Path2D();
+const trazosDePais = new Map();
 let ancho = 0;
 let alto = 0;
 
@@ -142,7 +142,8 @@ function dibujarFondo(escala) {
     }
 
     // Tierra: relleno, trama de puntos y costa con brillo
-    trazoTierra = trazar(COSTAS, true);
+    const trazoTierra = trazar(COSTAS, true);
+    trazosDePais.clear();
     const relleno = f.createLinearGradient(0, 0, 0, alto);
     relleno.addColorStop(0, '#5c0f0f');
     relleno.addColorStop(1, '#2e0707');
@@ -215,25 +216,52 @@ function textoCoordenadas({ lat, lon }) {
     return `${parte(lat, 'N', 'S')} / ${parte(lon, 'E', 'O')}`;
 }
 
-function esTierra(punto) {
-    const { x, y } = aPixel(punto.lon, punto.lat);
-    ctx.save();
-    ctx.resetTransform();
-    const dentro = ctx.isPointInPath(trazoTierra, x, y);
-    ctx.restore();
-    return dentro;
-}
-
 function nombreSector(punto) {
-    const cercano = SECTORES.reduce((mejor, [nombre, lon, lat]) => {
+    return SECTORES.reduce((mejor, [nombre, lon, lat]) => {
         const lejania = anguloEntre(punto, { lon, lat });
         return lejania < mejor.lejania ? { nombre, lejania } : mejor;
-    }, { nombre: '', lejania: Infinity });
-    return `${cercano.nombre} (${esTierra(punto) ? 'TIERRA' : 'MAR'})`;
+    }, { nombre: '', lejania: Infinity }).nombre;
+}
+
+function nombrePais(punto) {
+    return paisEn(punto)?.nombre.toUpperCase() ?? 'AGUAS INTERNACIONALES';
+}
+
+// Contorno de un país en píxeles. Se guarda para no calcularlo en cada cuadro
+function trazoDePais(pais) {
+    if (!pais) return null;
+    if (!trazosDePais.has(pais)) trazosDePais.set(pais, trazar(pais.contornos, true));
+    return trazosDePais.get(pais);
+}
+
+function resaltarPais(pais, relleno, borde) {
+    const trazo = trazoDePais(pais);
+    if (!trazo) return;
+    ctx.fillStyle = relleno;
+    ctx.fill(trazo, 'evenodd');
+    ctx.strokeStyle = borde;
+    ctx.lineWidth = 1.5;
+    ctx.stroke(trazo);
+}
+
+// Rótulo con fondo, siempre dentro del mapa
+function rotular(texto, x, y) {
+    ctx.font = 'bold 13px Courier New';
+    const largo = ctx.measureText(texto).width + 14;
+    const izquierda = Math.min(ancho - largo - 4, Math.max(4, x + largo + 26 > ancho ? x - largo - 22 : x + 22));
+    const arriba = Math.max(4, y - 32);
+    ctx.fillStyle = 'rgba(5, 2, 2, 0.85)';
+    ctx.fillRect(izquierda, arriba, largo, 20);
+    ctx.strokeStyle = '#f71f1f';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(izquierda, arriba, largo, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(texto, izquierda + 7, arriba + 14);
 }
 
 function mostrarDatos(punto) {
     const distancia = anguloEntre(SILO, punto) * RADIO_TIERRA;
+    datos.pais.textContent = nombrePais(punto);
     datos.coordenadas.textContent = textoCoordenadas(punto);
     datos.sector.textContent = nombreSector(punto);
     datos.distancia.textContent = `${Math.round(distancia).toLocaleString('es')} km`;
@@ -273,7 +301,8 @@ function dibujarSilo(ahora) {
     ctx.fillText('SILO OMEGA', x - 32, y + 20);
 }
 
-function dibujarMira({ lon, lat }) {
+function dibujarMira({ lon, lat, pais }) {
+    if (pais !== objetivo?.pais) resaltarPais(pais, 'rgba(255, 90, 70, 0.3)', 'rgba(255, 150, 130, 0.9)');
     const { x, y } = aPixel(lon, lat);
     ctx.strokeStyle = `rgba(${ROJO}, 0.55)`;
     ctx.lineWidth = 1;
@@ -283,6 +312,7 @@ function dibujarMira({ lon, lat }) {
     ctx.stroke();
     ctx.strokeStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.stroke();
+    rotular(mira.nombre, x, y);
 }
 
 function dibujarRuta(desde, hasta, inicio, fin, color, grosor, discontinua = false) {
@@ -304,6 +334,7 @@ function dibujarRuta(desde, hasta, inicio, fin, color, grosor, discontinua = fal
 }
 
 function dibujarObjetivo(ahora) {
+    if (fase !== 'impacto') resaltarPais(objetivo.pais, 'rgba(255, 255, 255, 0.2)', '#ffffff');
     const { x, y } = aPixel(objetivo.lon, objetivo.lat);
     const cierre = Math.min(1, (ahora - objetivo.momento) / 450);
     const lado = 60 - 42 * cierre;
@@ -330,12 +361,7 @@ function dibujarObjetivo(ahora) {
         ctx.fillStyle = '#f71f1f';
         ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
     }
-    const aLaIzquierda = x > ancho - 170;
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px Courier New';
-    ctx.textAlign = aLaIzquierda ? 'right' : 'left';
-    ctx.fillText('OBJETIVO FIJADO', x + (aLaIzquierda ? -28 : 28), y - 14);
-    ctx.textAlign = 'left';
+    rotular(objetivo.nombre, x, y);
 }
 
 // En celulares el mapa no cabe entero: se desplaza solo para seguir al misil
@@ -420,8 +446,13 @@ function dibujar(ahora) {
 // Lanzamiento
 // ---------------------------------------------------------------------------
 
+// Añade al punto el país que le corresponde
+function conPais({ lon, lat }) {
+    return { lon, lat, pais: paisEn({ lon, lat }), nombre: nombrePais({ lon, lat }) };
+}
+
 function fijarObjetivo(punto) {
-    objetivo = { ...punto, momento: performance.now() };
+    objetivo = { ...conPais(punto), momento: performance.now() };
     mostrarDatos(objetivo);
     datos.estado.textContent = 'OBJETIVO FIJADO. LISTO PARA IGNICIÓN.';
     btnLanzar.disabled = false;
@@ -497,7 +528,7 @@ function impactar(punto, momento, orden) {
     if (orden === 0) {
         Mundo.registrar({
             lon: objetivo.lon, lat: objetivo.lat,
-            sector: datos.sector.textContent, potencia: Number(potenciaElegida())
+            lugar: objetivo.nombre, potencia: Number(potenciaElegida())
         });
         mostrarRegistro();
         datos.estado.textContent = 'IMPACTO CONFIRMADO. ZONA DE EXCLUSIÓN RADIACTIVA.';
@@ -516,7 +547,8 @@ btnLanzar.addEventListener('click', async () => {
         lineas: [
             'ESTA ACCIÓN NO SE PUEDE DESHACER.',
             `OBJETIVO: ${datos.coordenadas.textContent}`,
-            `SECTOR: ${datos.sector.textContent}`,
+            `PAÍS: ${objetivo.nombre}`,
+            ...(CIUDADES[objetivo.pais?.codigo] ? [`CIUDAD: ${CIUDADES[objetivo.pais.codigo].nombre}`] : []),
             '¿GIRAR LA LLAVE?'
         ],
         botones: [
@@ -536,7 +568,8 @@ btnLanzar.addEventListener('click', async () => {
     sessionStorage.setItem('detonacion', JSON.stringify({
         potencia: Number(potenciaElegida()),
         coordenadas: datos.coordenadas.textContent,
-        sector: datos.sector.textContent
+        lugar: objetivo.nombre,
+        codigo: objetivo.pais?.codigo ?? null
     }));
     ponerDefcon(1);
     datos.estado.textContent = 'SECUENCIA DE IGNICIÓN INICIADA.';
@@ -556,7 +589,7 @@ function puntoDelEvento(evento) {
 
 mapa.addEventListener('pointermove', (evento) => {
     if (fase !== 'apuntar') return;
-    mira = puntoDelEvento(evento);
+    mira = conPais(puntoDelEvento(evento));
     if (!objetivo) mostrarDatos(mira);
 });
 
@@ -574,10 +607,10 @@ mapa.addEventListener('keydown', (evento) => {
         evento.preventDefault();
         const [lon, lat] = pasos[evento.key];
         mira ??= { lon: 0, lat: 20 };
-        mira = {
+        mira = conPais({
             lon: Math.min(179, Math.max(-179, mira.lon + lon)),
             lat: Math.min(LATITUD_NORTE - 2, Math.max(LATITUD_SUR + 2, mira.lat + lat))
-        };
+        });
         mostrarDatos(mira);
     } else if (evento.key === 'Enter' && mira) {
         fijarObjetivo(mira);
@@ -593,12 +626,12 @@ const btnReiniciar = document.getElementById('btnReiniciar');
 
 function mostrarRegistro() {
     const lanzamientos = Mundo.leer();
-    const filas = lanzamientos.toReversed().map(({ fecha, sector, potencia, lat, lon }, i) => {
+    const filas = lanzamientos.toReversed().map(({ fecha, lugar, potencia, lat, lon }, i) => {
         const fila = document.createElement('tr');
         [
             `#${String(lanzamientos.length - i).padStart(2, '0')}`,
             new Date(fecha).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }),
-            sector,
+            lugar ?? nombrePais({ lat, lon }),
             NOMBRE_POTENCIA[potencia] ?? '---',
             textoCoordenadas({ lat, lon })
         ].forEach((texto) => fila.append(crearElemento('td', '', texto)));

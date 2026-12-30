@@ -122,6 +122,7 @@ const Sonido = (() => {
         },
         latir: () => { tono(58, 0.18, 0.3, 'sine', 40); setTimeout(() => tono(50, 0.2, 0.22, 'sine', 34), 210); },
         susto: () => { ruido(2.6, 0.45, 2400, 80, 0.02); tono(233, 2.2, 0.09, 'sawtooth', 55); tono(247, 2.2, 0.09, 'sawtooth', 58); },
+        silbido: () => tono(1900, 2.2, 0.05, 'sine', 260),
         explosion: () => { ruido(11, 0.6, 1400, 45, 0.05); tono(70, 5, 0.3, 'sine', 20); },
 
         activo: () => activo,

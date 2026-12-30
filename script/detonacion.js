@@ -2,7 +2,10 @@
 //
 // El hongo está hecho de cientos de bocanadas de humo. Las del sombrero giran
 // alrededor de un anillo (como un anillo de humo real); las del tallo suben.
-// Necesita rendimiento.js, humo.js y sonido.js.
+//
+// Antes de la explosión se ve el lugar elegido de noche: una ciudad emblemática si el país
+// la tiene en ciudades.js, una ciudad cualquiera si no, o el mar abierto.
+// Necesita rendimiento.js, humo.js, ciudades.js y sonido.js.
 
 const lienzo = document.getElementById('explosion');
 const ctx = lienzo.getContext('2d');
@@ -21,8 +24,11 @@ const SIN_MOVIMIENTO = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 const CANTIDAD = MOVIL ? 0.5 : 1;
 
 const detonacion = JSON.parse(sessionStorage.getItem('detonacion') || 'null') || {
-    potencia: 1000, coordenadas: 'SIN REGISTRO', sector: 'DESCONOCIDO'
+    potencia: 1000, coordenadas: 'SIN REGISTRO', lugar: 'LUGAR DESCONOCIDO', codigo: 'NINGUNO'
 };
+const CIUDAD = CIUDADES[detonacion.codigo] ?? null;
+const EN_EL_MAR = detonacion.codigo === null;
+const PRELUDIO = SIN_MOVIMIENTO ? 0 : CIUDAD ? 4.6 : 2.6;     // segundos antes de la explosión
 
 // Altura real de la nube (km) y tamaño en pantalla según la potencia (kilotones)
 const NUBE = {
@@ -35,6 +41,8 @@ const MOMENTO_CHOQUE = 2.4;     // segundos hasta que la onda llega al observado
 
 let ancho, alto, suelo, unidad, centro;
 let bocanadas, edificios, montanas, ceniza;
+let monumentos = [];
+let noche = null;               // la escena nocturna, pintada una sola vez
 let inicio = 0;
 let escalaHumo = 1;
 let cuadro = 0;
@@ -85,6 +93,29 @@ function crearEscenario() {
     }));
 }
 
+// Prepara las siluetas al tamaño de la pantalla. Lo que se rompe y hacia dónde cae se
+// decide una vez, para que no cambie en cada cuadro
+function crearMonumentos() {
+    const base = Math.min(alto * 0.27, ancho * 0.31);
+    const nitidez = Rendimiento.escala(1.5, 0.75);
+    monumentos = (CIUDAD?.monumentos ?? []).map((m) => {
+        const altura = base * m.alto;
+        return {
+            altura,
+            grueso: altura * m.w / 100,
+            x: m.x * ancho,
+            lado: m.x < 0.5 ? -1 : 1,
+            llegada: MOMENTO_CHOQUE * (0.5 + Math.abs(m.x - 0.5) * 1.1),
+            firme: m.firme ?? false,
+            corte: m.corte ?? azar(0.4, 0.58),
+            dientes: Array.from({ length: 9 }, () => azar(-0.05, 0.05)),
+            silueta: pintarMonumento(m, altura * nitidez, false),
+            iluminado: pintarMonumento(m, altura * nitidez, true)
+        };
+    });
+    noche = null;
+}
+
 function ajustarTamano() {
     const escala = Rendimiento.escala(1.5);
     ancho = window.innerWidth;
@@ -96,6 +127,7 @@ function ajustarTamano() {
     pintor.ajustar((ancho + MARGEN * 2) * escalaHumo, (alto + MARGEN * 2) * escalaHumo);
     suelo = alto * (alto > ancho ? 0.7 : 0.86);     // en vertical deja sitio al panel
     centro = ancho / 2;
+    crearMonumentos();
     // La nube ocupa casi toda la pantalla sin salirse por los lados
     unidad = Math.min(alto * 0.74, ancho * 0.92) * NUBE.tamano;
 }
@@ -307,7 +339,152 @@ function dibujarCiudad(t) {
         if (e.antena && caida < 0.5) ctx.fillRect(grueso / 2, -altura * 1.35, 1.5, altura * 0.4);
         ctx.restore();
     });
+    monumentos.forEach((m) => dibujarMonumento(m, t));
+    monumentos.forEach((m) => dibujarPolvo(m, t));
+    ctx.fillStyle = '#0b0303';
     ctx.fillRect(-40, suelo + alto * 0.034, ancho + 80, alto);
+}
+
+// La parte de arriba se parte y cae hacia fuera; la de abajo queda en pie con el borde roto
+function dibujarMonumento(m, t) {
+    const pie = suelo + alto * 0.036;
+    const caida = m.firme ? 0 : suavizar(t - m.llegada, 0.8);
+    ctx.save();
+    ctx.translate(m.x - m.grueso / 2, pie);
+
+    if (caida < 0.01) {
+        ctx.drawImage(m.silueta, 0, -m.altura, m.grueso, m.altura);
+        ctx.restore();
+        return;
+    }
+
+    const borde = m.dientes.map((d, i) => [(i / 8) * m.grueso, -(m.corte + d) * m.altura]);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    borde.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(m.grueso, 2);
+    ctx.clip();
+    ctx.drawImage(m.silueta, 0, -m.altura, m.grueso, m.altura);
+    ctx.restore();
+
+    if (caida < 0.985) {
+        const [bisagra, corte] = [m.lado < 0 ? 0 : m.grueso, -m.corte * m.altura];
+        ctx.globalAlpha = Math.min(1, (1 - caida) * 5);
+        ctx.translate(bisagra + m.lado * caida * m.altura * 0.12, corte + caida ** 2 * m.corte * m.altura);
+        ctx.rotate(m.lado * caida * 1.5);
+        ctx.translate(-bisagra, -corte);
+        ctx.beginPath();
+        ctx.moveTo(0, -m.altura - 2);
+        borde.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.lineTo(m.grueso, -m.altura - 2);
+        ctx.clip();
+        ctx.drawImage(m.silueta, 0, -m.altura, m.grueso, m.altura);
+    }
+    ctx.restore();
+}
+
+// Polvo del derrumbe
+function dibujarPolvo(m, t) {
+    const edad = t - m.llegada;
+    if (m.firme || edad <= 0 || edad > 3.4) return;
+    ctx.globalAlpha = 0.75 * (1 - edad / 3.4);
+    for (let i = 0; i < 5; i++) {
+        const radio = m.altura * (0.16 + 0.24 * suavizar(edad, 1)) * (0.8 + (i % 3) * 0.2);
+        const x = m.x + ((i - 2) / 4) * m.grueso * (0.7 + 0.4 * suavizar(edad, 1));
+        const y = suelo - m.altura * (0.08 + 0.22 * suavizar(edad, 1.4)) * (1 + (i % 2) * 0.5);
+        ctx.drawImage(IMAGENES[3][i % 3], x - radio * 1.4, y - radio * 1.4, radio * 2.8, radio * 2.8);
+    }
+    ctx.globalAlpha = 1;
+}
+
+// En mar abierto no hay suelo ni ciudad: solo agua que refleja el fuego
+function dibujarMar(t, brillo) {
+    const agua = ctx.createLinearGradient(0, suelo, 0, alto);
+    agua.addColorStop(0, `rgb(${40 + 150 * brillo}, ${8 + 50 * brillo}, ${8 + 14 * brillo})`);
+    agua.addColorStop(1, '#060203');
+    ctx.fillStyle = agua;
+    ctx.fillRect(-MARGEN, suelo - 1, ancho + MARGEN * 2, alto - suelo + MARGEN * 2);
+    for (let i = 0; i < 46; i++) {
+        const cerca = ((i * 0.618) % 1) ** 1.5;
+        const y = suelo + 3 + cerca * (alto - suelo);
+        const x = centro + Math.sin(i * 12.9 + t * 0.35) * ancho * (0.1 + 0.42 * ((i * 0.37) % 1));
+        ctx.fillStyle = `rgba(255, ${120 + 70 * brillo}, ${80 + 40 * brillo}, ${(0.12 + 0.4 * brillo) * (0.6 + 0.4 * Math.sin(t * 2 + i))})`;
+        ctx.fillRect(x, y, ancho * (0.02 + 0.09 * cerca), 1 + 2 * cerca);
+    }
+}
+
+
+// Antes de la explosión
+// ---------------------------------------------------------------------------
+
+function pintarNoche() {
+    noche = document.createElement('canvas');
+    noche.width = lienzo.width;
+    noche.height = lienzo.height;
+    const c = noche.getContext('2d');
+    c.setTransform(ctx.getTransform());
+
+    const cielo = c.createLinearGradient(0, 0, 0, suelo);
+    cielo.addColorStop(0, '#040102');
+    cielo.addColorStop(0.6, '#1c0606');
+    cielo.addColorStop(1, '#6b1d12');
+    c.fillStyle = cielo;
+    c.fillRect(0, 0, ancho, alto);
+    for (let i = 0; i < 140; i++) {
+        c.fillStyle = `rgba(255, 210, 200, ${azar(0.15, 0.8)})`;
+        c.fillRect(azar(0, ancho), azar(0, suelo * 0.75), 1.4, 1.4);
+    }
+    if (EN_EL_MAR) return;
+
+    c.fillStyle = '#160505';
+    c.beginPath();
+    c.moveTo(0, suelo + 4);
+    montanas[0].forEach((y, i) => c.lineTo((i / 60) * ancho, suelo - y * alto));
+    c.lineTo(ancho, suelo + 4);
+    c.fill();
+
+    const pie = suelo + alto * 0.036;
+    edificios.forEach((e) => {
+        const [x, grueso, altura] = [e.x * ancho, e.grueso * ancho, e.alto * alto];
+        c.fillStyle = '#0b0303';
+        c.fillRect(x, pie - altura, grueso + 0.5, altura);
+        for (let y = pie - altura + 4; y < pie - 4; y += 6) {
+            for (let v = x + 3; v < x + grueso - 3; v += 5) {
+                if (Math.random() > 0.42) continue;
+                c.fillStyle = `rgba(255, ${azar(150, 205)}, 110, ${azar(0.35, 0.95)})`;
+                c.fillRect(v, y, 2, 2.6);
+            }
+        }
+    });
+    monumentos.forEach((m) => c.drawImage(m.iluminado, m.x - m.grueso / 2, pie - m.altura, m.grueso, m.altura));
+    c.fillStyle = '#0b0303';
+    c.fillRect(0, pie - 1, ancho, alto);
+}
+
+// t va de -PRELUDIO a 0: tres ojivas caen hacia el horizonte
+function dibujarPreludio(t) {
+    if (!noche) pintarNoche();
+    ctx.drawImage(noche, 0, 0, ancho, alto);
+    if (EN_EL_MAR) dibujarMar(t, 0);
+
+    const caida = limitar(1 + t / Math.min(PRELUDIO, 3.2)) ** 1.7;
+    if (caida <= 0) return;
+    [[0.24, 0], [0.33, 0.07], [0.15, 0.13]].forEach(([desvio, retraso], i) => {
+        const avance = limitar(caida - retraso);
+        if (avance <= 0) return;
+        const punto = (u) => [centro + (1 - u) * ancho * desvio + (i - 1) * 9 * u, -30 + (suelo + 20) * u];
+        const [x, y] = punto(avance);
+        const [cx, cy] = punto(Math.max(0, avance - 0.3));
+        const estela = ctx.createLinearGradient(cx, cy, x, y);
+        estela.addColorStop(0, 'rgba(255, 120, 70, 0)');
+        estela.addColorStop(1, 'rgba(255, 235, 210, 0.95)');
+        ctx.strokeStyle = estela;
+        ctx.lineWidth = i ? 2 : 3.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+        const radio = i ? 12 : 22;
+        ctx.drawImage(FUEGO, x - radio, y - radio, radio * 2, radio * 2);
+    });
 }
 
 function dibujarCeniza(t) {
@@ -329,6 +506,10 @@ function dibujarFogonazo(t) {
 }
 
 function dibujarCuadro(t) {
+    if (t < 0) {
+        dibujarPreludio(t);
+        return;
+    }
     const nube = formaDeLaNube(t);
     const golpe = t > MOMENTO_CHOQUE ? Math.exp(-(t - MOMENTO_CHOQUE) / 1.1) : 0;
     const temblor = SIN_MOVIMIENTO ? 0 : 22 * golpe + 3 * Math.exp(-t / 6);
@@ -336,14 +517,18 @@ function dibujarCuadro(t) {
     ctx.save();
     ctx.translate(azar(-temblor, temblor), azar(-temblor, temblor) * 0.7);
     dibujarCielo(t, nube);
-    dibujarMontanas(0, `rgb(${34 + 90 * nube.calor}, 9, 8)`);
-    dibujarMontanas(1, `rgb(${20 + 50 * nube.calor}, 6, 6)`);
-    dibujarSuelo(t, nube);
+    if (EN_EL_MAR) {
+        dibujarMar(t, nube.calor);
+    } else {
+        dibujarMontanas(0, `rgb(${34 + 90 * nube.calor}, 9, 8)`);
+        dibujarMontanas(1, `rgb(${20 + 50 * nube.calor}, 6, 6)`);
+        dibujarSuelo(t, nube);
+    }
     dibujarOndaDeChoque(t);
     dibujarCondensacion(t, nube);
     dibujarNube(t, nube);
     dibujarBrilloInterior(t, nube);
-    dibujarCiudad(t);
+    if (!EN_EL_MAR) dibujarCiudad(t);
     ctx.restore();
     dibujarCeniza(t);
     dibujarFogonazo(t);
@@ -356,9 +541,18 @@ function dibujarCuadro(t) {
 const texto = (id) => document.getElementById(id);
 texto('dato-potencia').textContent = NUBE.nombre;
 texto('dato-coordenadas').textContent = detonacion.coordenadas;
-texto('dato-sector').textContent = detonacion.sector;
+const lugar = detonacion.lugar ?? 'LUGAR DESCONOCIDO';
+texto('dato-lugar').textContent = CIUDAD ? `${CIUDAD.nombre}, ${lugar}` : lugar;
+texto('aviso-impacto').textContent = `> DETONACIÓN CONFIRMADA: ${CIUDAD?.nombre ?? lugar}`;
+texto('rotulo-ciudad').textContent = CIUDAD?.nombre ?? lugar;
+texto('rotulo-pais').textContent = CIUDAD ? lugar : detonacion.coordenadas;
 
 function actualizarTextos(t) {
+    document.body.classList.toggle('en-preludio', t < 0);
+    if (t < 0) {
+        document.body.classList.remove('mostrar-textos');
+        return;
+    }
     texto('dato-tiempo').textContent = `T+ ${t.toFixed(1).padStart(4, '0')} s`;
     texto('dato-altura').textContent = `${(NUBE.altura * suavizar(t - 0.5, 4.6)).toFixed(1)} km`;
     texto('dato-temperatura').textContent =
@@ -373,19 +567,29 @@ function actualizarTextos(t) {
 function reproducir() {
     crearBocanadas();
     crearEscenario();
-    inicio = performance.now();
+    noche = null;
+    inicio = performance.now() + PRELUDIO * 1000;
     choqueSonado = false;
-    Sonido.pitido();
+    // Sirenas en la ciudad y silbido de las ojivas al caer
+    clearInterval(sirenas);
+    if (PRELUDIO === 0) return;
+    Sonido.sirena();
+    sirenas = setInterval(() => {
+        if (performance.now() < inicio - 900) Sonido.sirena();
+        else clearInterval(sirenas);
+    }, 1100);
+    setTimeout(Sonido.silbido, Math.max(0, PRELUDIO - 2.2) * 1000);
 }
 
 let choqueSonado = false;
+let sirenas = 0;
 let ultimoCuadro = 0;
 
 function animar(ahora) {
     if (!SIN_MOVIMIENTO) requestAnimationFrame(animar);
     Rendimiento.medir(ahora);
 
-    const t = SIN_MOVIMIENTO ? 14 : Math.max(0, (ahora - inicio) / 1000);
+    const t = SIN_MOVIMIENTO ? 14 : (ahora - inicio) / 1000;
     const calma = Rendimiento.nivel() === 2 || t > SEGUNDOS_CALMA;
     if (calma && !SIN_MOVIMIENTO && ahora - ultimoCuadro < 1000 / 30 - 4) return;
     ultimoCuadro = ahora;

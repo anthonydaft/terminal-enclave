@@ -13,7 +13,7 @@ Terminal militar interactiva inspirada en el universo de Fallout, hecha con HTML
 - Leer y descargar documentos clasificados.
 - Anclar radares y sintonizar frecuencias de radio.
 - Encontrar la clave del silo: está en alguno de los archivos.
-- Elegir un objetivo en el mapa mundial, lanzar un misil y ver las consecuencias.
+- Elegir un objetivo en el mapa mundial, que indica el país exacto, lanzar un misil y ver las consecuencias. Algunos países muestran su ciudad más emblemática.
 - Descubrir qué hay en el Sector 7.
 
 ## Estructura
@@ -42,4 +42,4 @@ Luego abra http://localhost:5501
 ## Créditos y licencia
 
 - Código, diseño y textos: © 2026 Salazar Avila Javier Anthony (JASA). **Todos los derechos reservados.** Ver [LICENSE](LICENSE).
-- Mapa mundial: [Natural Earth](https://www.naturalearthdata.com), de dominio público.
+- Mapa mundial y países: [Natural Earth](https://www.naturalearthdata.com), de dominio público. Usa las fronteras de hecho y no expresa ninguna postura sobre territorios en disputa.

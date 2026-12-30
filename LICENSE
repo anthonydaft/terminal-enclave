@@ -10,5 +10,6 @@ Softworks ni cuenta con su respaldo. Fallout, el Enclave, Poseidon y los demás
 nombres de ese universo pertenecen a sus respectivos dueños y no están cubiertos
 por este aviso.
 
-Los datos del mapa mundial (script/mapa.js) provienen de Natural Earth y son de
+Los datos del mapa mundial y de los países (script/mapa.js y script/paises.js)
+provienen de Natural Earth y son de
 dominio público.
